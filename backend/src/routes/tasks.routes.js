@@ -5,6 +5,7 @@ import { uploadTaskFiles } from '../middleware/upload.middleware.js'
 
 const router = Router()
 
+// Wrap multer so upload errors return a clean JSON response.
 const handleUpload = (req, res, next) => {
   uploadTaskFiles(req, res, (err) => {
     if (err) return res.status(400).json({ message: err.message })
@@ -12,6 +13,7 @@ const handleUpload = (req, res, next) => {
   })
 }
 
+// Admin creates tasks; employees read/update only their own tasks.
 router.post('/', authenticate, requireRole('admin'), handleUpload, createTask)
 router.get('/my', authenticate, requireRole('employee'), getMyTasks)
 router.get('/all', authenticate, requireRole('admin'), getAllTasks)

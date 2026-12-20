@@ -11,6 +11,7 @@ const sqlPath = path.resolve(__dirname, '../database/01_phase1_schema_and_seed.s
 const dbName = process.env.DB_NAME || 'employee_management'
 const shouldReset = process.argv.includes('--reset')
 
+// Creates the DB/schema/seed users (or resets when --reset is passed).
 const run = async () => {
   console.log('Connecting to MySQL...')
 

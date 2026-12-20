@@ -1,4 +1,5 @@
--- Employee Management System — run in phpMyAdmin SQL tab (XAMPP MySQL must be running)
+-- Employee Management System — base schema + demo users
+-- Run via: npm run db:setup (recommended) or execute manually in MySQL.
 
 CREATE DATABASE IF NOT EXISTS employee_management
   CHARACTER SET utf8mb4
@@ -6,6 +7,7 @@ CREATE DATABASE IF NOT EXISTS employee_management
 
 USE employee_management;
 
+-- Application users (admin/employee). Passwords are plain text for this demo project.
 CREATE TABLE IF NOT EXISTS users (
   id            INT UNSIGNED      NOT NULL AUTO_INCREMENT,
   email         VARCHAR(255)      NOT NULL,
@@ -20,10 +22,9 @@ CREATE TABLE IF NOT EXISTS users (
   KEY idx_users_role (role)
 ) ENGINE=InnoDB;
 
--- Passwords stored as plain text (learning project only — not for production)
--- Tasks schema: run backend/database/02_task_enhancements.sql after this file (npm run db:migrate)
+-- Seed demo accounts (safe to re-run because of INSERT IGNORE + unique email).
+-- For task tables, run backend/database/02_task_enhancements.sql after this (npm run db:migrate).
 INSERT IGNORE INTO users (email, password, first_name, role) VALUES
 ('admin@gmail.com',  'mi@123', 'Dhananjay',  'admin'),
 ('empganesh@gmail.com',  'emp1@123',    'Ganesh',  'employee'),
-('empsaurav@gmail.com',  'emp2@123',    'Saurav',  'employee'),
-
+('empsaurav@gmail.com',  'emp2@123',    'Saurav',  'employee');

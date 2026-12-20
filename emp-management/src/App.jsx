@@ -9,6 +9,7 @@ const App = () => {
   const { user, authChecked, login, loading } = useContext(AuthContext)
   const navigate = useNavigate()
 
+  // Authenticates via API, then routes user to the role-specific dashboard.
   const handleLogin = async (email, password, staySignedIn) => {
     try {
       const loggedInUser = await login(email, password, staySignedIn)
@@ -23,6 +24,7 @@ const App = () => {
     }
   }
 
+  // Avoid flashing protected routes before stored session is validated.
   if (!authChecked) {
     return <div className="dashboard-page" style={{ minHeight: '100vh' }} />
   }

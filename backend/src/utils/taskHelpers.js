@@ -1,5 +1,6 @@
 import pool from '../config/db.js'
 
+// Allowed values used by both validation and UI-facing behavior.
 export const TASK_TAGS = [
   'pickup',
   'servicing',
@@ -12,8 +13,10 @@ export const TASK_STATUSES = ['todo', 'in_progress', 'review', 'completed', 'fai
 export const TASK_PRIORITIES = ['low', 'medium', 'high', 'urgent']
 export const MAX_DESCRIPTION_LENGTH = 2000
 
+// Human-friendly task identifier shown in the UI (e.g. TASK-0007).
 export const generateTaskCode = (id) => `TASK-${String(id).padStart(4, '0')}`
 
+// Converts a DB row + attachment list into the API response shape.
 export const formatTask = (row, attachments = []) => ({
   id: row.id,
   taskCode: row.task_code,
@@ -38,6 +41,7 @@ export const formatTask = (row, attachments = []) => ({
   isOverdue: row.is_overdue === 1,
 })
 
+// Shared select used by task list/detail queries; includes computed overdue flag.
 const taskSelect = `
   t.id, t.task_code, t.employee_id, t.assigned_by_id, t.title, t.description,
   t.due_date, t.due_time, t.estimated_completion, t.category, t.priority, t.status,
@@ -47,6 +51,7 @@ const taskSelect = `
     AND TIMESTAMP(t.due_date, COALESCE(t.due_time, '23:59:59')) < NOW()) AS is_overdue
 `
 
+// Auto-fails open tasks once their due date/time has passed.
 export const markOverdueTasksFailed = async () => {
   await pool.query(`
     UPDATE tasks
@@ -56,6 +61,7 @@ export const markOverdueTasksFailed = async () => {
   `)
 }
 
+// Loads attachments for a set of task IDs and groups them by task_id.
 export const getTaskAttachments = async (taskIds) => {
   if (!taskIds.length) return {}
 
@@ -77,12 +83,14 @@ export const getTaskAttachments = async (taskIds) => {
   }, {})
 }
 
+// Executes a task query and attaches its file/link records.
 export const fetchTasksWithAttachments = async (query, params) => {
   const [rows] = await pool.query(query, params)
   const attachmentMap = await getTaskAttachments(rows.map((r) => r.id))
   return rows.map((row) => formatTask(row, attachmentMap[row.id] || []))
 }
 
+// Validates task creation input and returns a list of user-facing errors.
 export const validateTaskInput = (body) => {
   const errors = []
 
@@ -115,6 +123,7 @@ export const validateTaskInput = (body) => {
   return errors
 }
 
+// Maps a tag to the stored category label.
 export const getCategoryFromTag = (tag, customTag) => {
   if (tag === 'other' && customTag?.trim()) return customTag.trim()
   const labels = {
@@ -127,6 +136,7 @@ export const getCategoryFromTag = (tag, customTag) => {
   return labels[tag] || 'General'
 }
 
+// Computes a reminder timestamp 24h before due time (only if still in the future).
 export const buildRemindAt = (dueDate, dueTime) => {
   const due = new Date(`${dueDate}T${dueTime || '09:00:00'}`)
   const remind = new Date(due.getTime() - 24 * 60 * 60 * 1000)

@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken'
 
+// Verifies a Bearer JWT and attaches the decoded payload to req.user.
 export const authenticate = (req, res, next) => {
   const header = req.headers.authorization
 
@@ -18,6 +19,7 @@ export const authenticate = (req, res, next) => {
   }
 }
 
+// Ensures the authenticated user has one of the allowed roles.
 export const requireRole = (...roles) => (req, res, next) => {
   if (!roles.includes(req.user.role)) {
     return res.status(403).json({ message: 'Access denied' })

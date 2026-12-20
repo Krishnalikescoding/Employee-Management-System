@@ -1,187 +1,137 @@
-# Employee Management System — Full setup guide
+# Setup Guide (Local Development)
 
-## What was built
+This project runs as:
+- **Frontend:** React + Vite (`emp-management/`)
+- **Backend:** Node.js + Express (`backend/`)
+- **Database:** MySQL
 
-| Phase | What |
-|-------|------|
-| **1** | MySQL database `employee_management` (users + tasks) |
-| **2** | Node.js API at `backend/` (login, JWT, tasks) |
-| **3** | React app calls API instead of mock localStorage |
+## 1. Prerequisites
 
----
+- Node.js 18+ (recommended)
+- MySQL running locally
+  - XAMPP (easy on Windows), or
+  - MySQL Server + MySQL Workbench / CLI
 
-## Step-by-step: start everything
+## 2. Start MySQL
 
-### Step 1 — Start XAMPP MySQL
+Make sure MySQL is running on `localhost:3306`.
 
-1. Open **XAMPP Control Panel**
-2. Click **Start** next to **MySQL** (green = running)
-3. Apache is optional for this project (only needed for phpMyAdmin)
+If using XAMPP:
+- Open XAMPP Control Panel
+- Start **MySQL**
 
----
-
-### Step 2 — Create the database (one time)
-
-**You do NOT need phpMyAdmin.** phpMyAdmin is only a visual tool. Your project connects directly to **MySQL**.
-
-#### Option A — Easiest (no phpMyAdmin): Node script
-
-1. Start **MySQL** in XAMPP (green next to MySQL)
-2. Run:
+## 3. Backend Setup (`backend/`)
 
 ```bash
 cd backend
-npm run db:setup
+cp .env.example .env
+npm install
 ```
 
-You should see: `Database "employee_management" is ready.`
+Edit `backend/.env` if your MySQL credentials differ.
 
-If you see **"already set up"** — that is fine; the database was created on an earlier run.
+Default local values:
 
-To wipe everything and recreate: `npm run db:reset`
-
-#### Option B — MySQL Workbench (or any SQL client on your laptop)
-
-1. Install [MySQL Workbench](https://dev.mysql.com/downloads/workbench/) if you don't have it
-2. Connect: Host `localhost`, Port `3306`, User `root`, Password *(empty for default XAMPP)*
-3. Open `backend/database/01_phase1_schema_and_seed.sql` → execute all (lightning icon)
-
-#### Option C — XAMPP MySQL command line
-
-```powershell
-cd C:\xampp\mysql\bin
-.\mysql.exe -u root -e "source D:/KRISHNA/DESKTOP/React-course/Employee-Management-System/backend/database/01_phase1_schema_and_seed.sql"
-```
-
-(Adjust the path if your project folder is different.)
-
-#### Option D — phpMyAdmin (only if Apache works)
-
-`http://localhost/phpmyadmin` needs **Apache** started in XAMPP.  
-404 error = Apache not running, XAMPP not installed, or phpMyAdmin missing — **use Option A instead.**
-
----
-
-**Using standalone MySQL on your laptop (not XAMPP)?**  
-Yes, that works. Update `backend/.env`:
-
-```
+```env
+PORT=5000
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
-DB_PASSWORD=your_mysql_password
+DB_PASSWORD=
 DB_NAME=employee_management
+JWT_SECRET=change_this_to_a_long_random_string
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
 ```
 
-Then run `npm run db:setup` from the `backend` folder.
+## 4. Create / Migrate Database
 
----
-
-### Step 3 — Configure backend (one time)
-
-1. Open folder: `backend/`
-2. File `.env` already exists. Edit if your MySQL password is not empty:
-
-```
-DB_PASSWORD=your_mysql_password
-```
-
-Default XAMPP: user `root`, password empty.
-
-3. Install dependencies:
+From `backend/`:
 
 ```bash
-cd backend
-npm install
+npm run db:setup
+npm run db:migrate
 ```
 
----
+What they do:
+- `npm run db:setup` — creates DB and seeds demo users
+- `npm run db:migrate` — creates task/attachment/notification tables (and resets old task data)
 
-### Step 4 — Start the backend API
+Useful DB commands:
+- `npm run db:reset` — drop and recreate DB from scratch
+- `npm run db:fix-passwords` — reset demo account passwords
+
+## 5. Start Backend API
+
+From `backend/`:
 
 ```bash
-cd backend
 npm run dev
 ```
 
-You should see: `API server running at http://localhost:5000` (local) or use the deployed API.
+Backend runs on: `http://localhost:5000`
 
-Test in browser: `https://manthan-infotech-workforce.onrender.com/api/health` (deployed) or `http://localhost:5000/api/health` (local)  
-Should show: `{"status":"ok","database":"connected"}`
+Check health:
+- `http://localhost:5000/api/health`
+- Expected: `{"status":"ok","database":"connected"}`
 
-Keep this terminal open.
+## 6. Frontend Setup (`emp-management/`)
 
----
-
-### Step 5 — Start the React frontend
-
-Open a **second** terminal:
+Open a second terminal:
 
 ```bash
 cd emp-management
+cp .env.example .env
 npm install
 npm run dev
 ```
 
-Open: `http://localhost:5173`
+Frontend runs on: `http://localhost:5173`
 
----
+Make sure `emp-management/.env` contains:
 
-### Step 6 — Log in
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+## 7. Login (Demo Accounts)
 
 | Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@gmail.com | mi@123 |
-| Employee | empganesh@gmail.com | emp1@123 |
-| Employee | empsaurav@gmail.com | emp2@123 |
-
-- Admin → `/admin`
-- Employee → `/employee` (shows tasks from database)
-
----
-
-## Daily workflow (after first setup)
-
-You need **3 things running**:
-
-1. XAMPP **MySQL** — Start
-2. Backend — `cd backend` → `npm run dev`
-3. Frontend — `cd emp-management` → `npm run dev`
-
----
-
-## API endpoints
-
-| Method | URL | Purpose |
-|--------|-----|---------|
-| GET | `/api/health` | Check server + DB |
-| POST | `/api/auth/login` | Login `{ email, password }` |
-| GET | `/api/auth/me` | Current user (needs token) |
-| GET | `/api/tasks/my` | Employee tasks |
-| GET | `/api/tasks/all` | Admin task list |
-| GET | `/api/users/employees` | Admin — list employees for assign dropdown |
-| POST | `/api/tasks` | Admin — create task (multipart: fields + files) |
-| PATCH | `/api/tasks/:id/status` | Employee — `{ action: "completed" \| "failed" }` |
-| GET | `/api/users/employees/:id/workload` | Admin — active task count |
-| GET | `/api/notifications` | Dashboard alerts for employee |
-
-**After pulling updates, run once:**
-```bash
-cd backend
-npm install
-npm run db:migrate
-```
-This rebuilds the tasks table (removes dummy tasks) and adds priority, status, tags, attachments, etc.
-
----
+|---|---|---|
+| Admin | `admin@gmail.com` | `mi@123` |
+| Employee | `empganesh@gmail.com` | `emp1@123` |
+| Employee | `empsaurav@gmail.com` | `emp2@123` |
 
 ## Troubleshooting
 
-| Problem | Fix |
-|---------|-----|
-| `database: disconnected` | Start MySQL in XAMPP; run SQL script again |
-| Login fails | Check `.env` DB_PASSWORD; verify users table has data |
-| CORS error | `CLIENT_URL` in `backend/.env` must be `http://localhost:5173` |
-| White admin page | Log in from `/` first; do not open `/admin` directly |
-| phpMyAdmin 404 | Skip phpMyAdmin; use `npm run db:setup` in `backend/` folder |
-| phpMyAdmin white | Start Apache in XAMPP; or use `npm run db:setup` instead |
+### `ECONNREFUSED` / DB connection errors
+- MySQL is not running, or port/credentials in `backend/.env` are wrong.
+- Start MySQL and verify `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`.
+
+### Frontend shows "Cannot reach API..."
+- Backend is not running, or `VITE_API_URL` is wrong.
+- Confirm backend is on `http://localhost:5000` and restart `npm run dev` in `emp-management/` after changing `.env`.
+
+### CORS error in browser
+- Add your frontend URL to `CLIENT_URL` in `backend/.env` (comma-separated supported), then restart backend.
+
+### Login fails after DB reset / old local DB
+- Re-run:
+  ```bash
+  cd backend
+  npm run db:setup
+  npm run db:migrate
+  ```
+- Or reset demo passwords:
+  ```bash
+  npm run db:fix-passwords
+  ```
+
+### File uploads not appearing
+- Confirm backend is running (files are served by backend from `backend/uploads/`).
+- Check `POST /api/tasks` response in browser devtools/network tab.
+
+## Notes
+
+- The active backend for this repo is `backend/` (Node/Express). There is no `java-backend/` folder in this repository.
+- `backend/uploads/` is runtime storage and is gitignored.

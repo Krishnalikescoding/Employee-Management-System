@@ -10,6 +10,7 @@ import {
   validateTaskInput,
 } from '../utils/taskHelpers.js'
 
+// Normalizes multipart/text body into the task fields expected by validation/helpers.
 const parseBody = (req) => ({
   title: req.body.title,
   description: req.body.description,
@@ -24,8 +25,10 @@ const parseBody = (req) => ({
   linkUrl: req.body.linkUrl || null,
 })
 
+// GET /api/tasks/my (employee)
 export const getMyTasks = async (req, res) => {
   try {
+    // Keep statuses consistent by auto-failing overdue tasks before listing.
     await markOverdueTasksFailed()
     const tasks = await fetchTasksWithAttachments(
       `SELECT ${taskSelect} FROM tasks t
@@ -41,6 +44,7 @@ export const getMyTasks = async (req, res) => {
   }
 }
 
+// GET /api/tasks/all (admin)
 export const getAllTasks = async (req, res) => {
   try {
     await markOverdueTasksFailed()
@@ -57,6 +61,7 @@ export const getAllTasks = async (req, res) => {
   }
 }
 
+// POST /api/tasks (admin, multipart/form-data)
 export const createTask = async (req, res) => {
   const body = parseBody(req)
   const errors = validateTaskInput(body)
@@ -66,6 +71,7 @@ export const createTask = async (req, res) => {
   }
 
   try {
+    // Ensure the selected assignee exists and is an active employee.
     const [employees] = await pool.query(
       'SELECT id, first_name FROM users WHERE id = ? AND role = ? AND is_active = 1 LIMIT 1',
       [body.employeeId, 'employee']
@@ -103,9 +109,11 @@ export const createTask = async (req, res) => {
       ]
     )
 
+    // Generate a stable human-friendly code from the inserted row id.
     const taskCode = generateTaskCode(result.insertId)
     await pool.query('UPDATE tasks SET task_code = ? WHERE id = ?', [taskCode, result.insertId])
 
+    // Persist uploaded files as attachment records.
     const files = req.files || []
     for (const file of files) {
       await pool.query(
@@ -114,6 +122,7 @@ export const createTask = async (req, res) => {
       )
     }
 
+    // Optional external reference link.
     if (body.linkUrl?.trim()) {
       await pool.query(
         'INSERT INTO task_attachments (task_id, file_name, file_url, file_type) VALUES (?, ?, ?, ?)',
@@ -144,6 +153,7 @@ export const createTask = async (req, res) => {
   }
 }
 
+// PATCH /api/tasks/:id/status (employee)
 export const updateTaskStatus = async (req, res) => {
   const { id } = req.params
   const { action } = req.body
@@ -166,6 +176,7 @@ export const updateTaskStatus = async (req, res) => {
 
     const task = rows[0]
 
+    // Employees can only update tasks assigned to them.
     if (task.employee_id !== req.user.id) {
       return res.status(403).json({ message: 'Not allowed to update this task' })
     }

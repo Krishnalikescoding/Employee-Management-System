@@ -1,9 +1,13 @@
+// Central API client used by the React app.
+// Uses VITE_API_URL when provided; falls back to deployed API for convenience.
 export const API_URL =
   import.meta.env.VITE_API_URL || 'https://manthan-infotech-workforce.onrender.com'
 
+// Auth token is stored in localStorage ("stay signed in") or sessionStorage.
 const getAuthToken = () =>
   localStorage.getItem('authToken') || sessionStorage.getItem('authToken')
 
+// Generic request helper: adds JSON/auth headers and normalizes errors.
 export const apiRequest = async (path, options = {}) => {
   const token = getAuthToken()
 
@@ -11,6 +15,7 @@ export const apiRequest = async (path, options = {}) => {
     ...(options.headers || {}),
   }
 
+  // Let the browser set multipart boundaries for FormData uploads.
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json'
   }
@@ -28,9 +33,8 @@ export const apiRequest = async (path, options = {}) => {
   } catch {
     throw new Error(
       `Cannot reach API at ${API_URL}. ` +
-        'Open that URL/api/health in your browser first (Render free tier may take ~60s to wake). ' +
-        'If health works but login fails, fix database env vars on Render. ' +
-        'If using Netlify, set CLIENT_URL on Render to your Netlify site URL.'
+        'Make sure the backend is running and VITE_API_URL is correct. ' +
+        'For local setup use http://localhost:5000 and check /api/health.'
     )
   }
 

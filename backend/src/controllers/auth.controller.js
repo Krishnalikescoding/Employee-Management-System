@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken'
 import pool from '../config/db.js'
 
+// Shape the user object returned to the client (never include password).
 const toPublicUser = (row) => ({
   id: row.id,
   email: row.email,
@@ -8,6 +9,7 @@ const toPublicUser = (row) => ({
   role: row.role,
 })
 
+// POST /api/auth/login
 export const login = async (req, res) => {
   const { email, password } = req.body
 
@@ -31,6 +33,7 @@ export const login = async (req, res) => {
       return res.status(403).json({ message: 'Account is disabled' })
     }
 
+    // Project uses plain-text passwords for demo/learning purposes.
     if (password !== user.password) {
       return res.status(401).json({ message: 'Invalid credentials' })
     }
@@ -51,6 +54,7 @@ export const login = async (req, res) => {
   }
 }
 
+// GET /api/auth/me (requires valid JWT)
 export const getMe = async (req, res) => {
   try {
     const [rows] = await pool.query(

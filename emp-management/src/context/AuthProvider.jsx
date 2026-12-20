@@ -5,6 +5,7 @@ export const AuthContext = createContext(null)
 
 const STAY_SIGNED_IN_KEY = 'staySignedIn'
 
+// Reads a previously saved session from localStorage or sessionStorage.
 const readAuthFromStorage = () => {
   const localToken = localStorage.getItem('authToken')
   const localUser = localStorage.getItem('loggedInUser')
@@ -26,6 +27,7 @@ const AuthProvider = ({ children }) => {
   const [authChecked, setAuthChecked] = useState(false)
   const [loading, setLoading] = useState(false)
 
+  // Persists token/user in the chosen storage and clears the other one.
   const persistSession = (token, userData, staySignedIn) => {
     localStorage.removeItem('authToken')
     localStorage.removeItem('loggedInUser')
@@ -47,6 +49,7 @@ const AuthProvider = ({ children }) => {
     setUser(null)
   }
 
+  // On app load, validates any stored token with the backend.
   const restoreSession = useCallback(async () => {
     const session = readAuthFromStorage()
 

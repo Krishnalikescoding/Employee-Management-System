@@ -9,6 +9,7 @@ const Login = ({ handleLogin, loading }) => {
   const [password, setPassword] = useState('')
   const [staySignedIn, setStaySignedIn] = useState(() => getStaySignedInDefault())
 
+  // Delegates authentication to App/AuthProvider; clears sensitive local form state.
   const handleSubmit = (e) => {
     e.preventDefault()
     handleLogin(email, password, staySignedIn)

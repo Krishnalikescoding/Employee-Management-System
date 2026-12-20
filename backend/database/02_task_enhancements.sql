@@ -1,4 +1,6 @@
--- Run once after Phase 1. Rebuilds tasks with new fields. Removes all old/dummy tasks.
+-- Task schema migration (run after 01_phase1_schema_and_seed.sql).
+-- Rebuilds task-related tables. WARNING: drops existing task/attachment/notification data.
+-- Run via: npm run db:migrate
 USE employee_management;
 
 SET FOREIGN_KEY_CHECKS = 0;

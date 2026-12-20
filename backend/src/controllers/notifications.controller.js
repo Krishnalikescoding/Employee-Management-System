@@ -1,5 +1,6 @@
 import pool from '../config/db.js'
 
+// Builds a merged notification feed (due-soon reminders, recent failures, stored alerts).
 export const getNotifications = async (req, res) => {
   try {
     const [stored] = await pool.query(
@@ -13,6 +14,7 @@ export const getNotifications = async (req, res) => {
       [req.user.id]
     )
 
+    // Tasks due within the next 24 hours (remind_at is set when task is created).
     const [dueSoon] = await pool.query(
       `SELECT CONCAT('due-', t.id) AS id,
               CONCAT('Reminder: ', t.task_code, ' is due within 24 hours') AS message,
@@ -26,6 +28,7 @@ export const getNotifications = async (req, res) => {
       [req.user.id]
     )
 
+    // Recently auto-failed/failed tasks to surface in the dashboard.
     const [overdue] = await pool.query(
       `SELECT CONCAT('overdue-', t.id) AS id,
               CONCAT('Overdue: ', t.task_code, ' was auto-marked as failed') AS message,
@@ -47,6 +50,7 @@ export const getNotifications = async (req, res) => {
   }
 }
 
+// Marks stored notifications as read for the current user.
 export const markNotificationsRead = async (req, res) => {
   try {
     await pool.query(

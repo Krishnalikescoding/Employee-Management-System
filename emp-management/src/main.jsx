@@ -5,6 +5,7 @@ import App from './App.jsx'
 import AuthProvider from './context/AuthProvider.jsx'
 import { BrowserRouter } from 'react-router-dom'
 
+// App bootstrap: router + auth context wrap the whole UI.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>

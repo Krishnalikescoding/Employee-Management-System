@@ -1,5 +1,6 @@
 import pool from '../config/db.js'
 
+// Returns active task count for a selected employee (used before assignment).
 export const getEmployeeWorkload = async (req, res) => {
   const { id } = req.params
 
@@ -17,6 +18,7 @@ export const getEmployeeWorkload = async (req, res) => {
   }
 }
 
+// Lists active employees for the admin "assign to" dropdown.
 export const getEmployees = async (_req, res) => {
   try {
     const [rows] = await pool.query(

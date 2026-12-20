@@ -3,6 +3,8 @@ import dotenv from 'dotenv'
 
 dotenv.config()
 
+// Utility script for local/demo environments to reset known account passwords.
+// Also normalizes legacy `password_hash` column name to `password` when present.
 const run = async () => {
   const connection = await mysql.createConnection({
     host: process.env.DB_HOST || 'localhost',
@@ -17,17 +19,19 @@ const run = async () => {
       'ALTER TABLE users CHANGE COLUMN password_hash password VARCHAR(255) NOT NULL'
     )
   } catch {
-    // Column may already be named password
+    // Column may already be named password.
   }
 
   await connection.query("UPDATE users SET password = 'mi@123' WHERE role = 'admin'")
-  await connection.query("UPDATE users SET password = '123' WHERE role = 'employee'")
+  await connection.query("UPDATE users SET password = 'emp1@123' WHERE email = 'empganesh@gmail.com'")
+  await connection.query("UPDATE users SET password = 'emp2@123' WHERE email = 'empsaurav@gmail.com'")
 
   await connection.end()
 
-  console.log('Passwords set to plain text!')
-  console.log('Admin:  admin@gmail.com / mi@123')
-  console.log('Employee: rahul@gmail.com / 123')
+  console.log('Passwords reset for demo accounts.')
+  console.log('Admin: admin@gmail.com / mi@123')
+  console.log('Employee: empganesh@gmail.com / emp1@123')
+  console.log('Employee: empsaurav@gmail.com / emp2@123')
 }
 
 run().catch((err) => {
