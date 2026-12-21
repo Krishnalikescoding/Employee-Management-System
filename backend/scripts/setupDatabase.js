@@ -3,6 +3,8 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import mysql from 'mysql2/promise'
 import dotenv from 'dotenv'
+import { hashPassword } from '../src/utils/passwords.js'
+import { getSeedUsers } from './userCredentials.js'
 
 dotenv.config()
 
@@ -11,7 +13,6 @@ const sqlPath = path.resolve(__dirname, '../database/01_phase1_schema_and_seed.s
 const dbName = process.env.DB_NAME || 'employee_management'
 const shouldReset = process.argv.includes('--reset')
 
-// Creates the DB/schema/seed users (or resets when --reset is passed).
 const run = async () => {
   console.log('Connecting to MySQL...')
 
@@ -23,51 +24,57 @@ const run = async () => {
     multipleStatements: true,
   })
 
-  if (shouldReset) {
-    console.log(`Resetting database "${dbName}"...`)
-    await connection.query(`DROP DATABASE IF EXISTS \`${dbName}\``)
-  } else {
-    const [databases] = await connection.query(
-      'SHOW DATABASES LIKE ?',
-      [dbName]
-    )
+  try {
+    if (shouldReset) {
+      console.log(`Resetting database "${dbName}"...`)
+      await connection.query(`DROP DATABASE IF EXISTS \`${dbName}\``)
+    } else {
+      const [databases] = await connection.query('SHOW DATABASES LIKE ?', [dbName])
 
-    if (databases.length > 0) {
-      await connection.query(`USE \`${dbName}\``)
-      const [tables] = await connection.query("SHOW TABLES LIKE 'users'")
+      if (databases.length > 0) {
+        await connection.query(`USE \`${dbName}\``)
+        const [tables] = await connection.query("SHOW TABLES LIKE 'users'")
 
-      if (tables.length > 0) {
-        const [[{ count }]] = await connection.query(
-          'SELECT COUNT(*) AS count FROM users'
-        )
+        if (tables.length > 0) {
+          const [[{ count }]] = await connection.query('SELECT COUNT(*) AS count FROM users')
 
-        if (count > 0) {
-          console.log(`Database "${dbName}" is already set up (${count} users).`)
-          console.log('Nothing to do. Start the app with: npm run dev')
-          console.log('To wipe and recreate from scratch: npm run db:reset')
-          await connection.end()
-          return
+          if (count > 0) {
+            console.log(`Database "${dbName}" is already set up (${count} users).`)
+            console.log('Nothing to do. Start the app with: npm run dev')
+            console.log('To wipe and recreate from scratch: npm run db:reset')
+            return
+          }
         }
       }
     }
+
+    const users = getSeedUsers()
+    const sql = fs.readFileSync(sqlPath, 'utf8')
+
+    console.log('Running database setup from:', sqlPath)
+    await connection.query(sql)
+
+    for (const user of users) {
+      const hash = await hashPassword(user.password)
+      await connection.query(
+        'INSERT IGNORE INTO users (email, password, first_name, role) VALUES (?, ?, ?, ?)',
+        [user.email, hash, user.firstName, user.role]
+      )
+    }
+
+    console.log('Done! Database is ready with bcrypt-hashed passwords.')
+    console.log(`Login with any email/password pair configured in backend/.env.`)
+  } finally {
+    await connection.end()
   }
-
-  const sql = fs.readFileSync(sqlPath, 'utf8')
-
-  console.log('Running database setup from:', sqlPath)
-  await connection.query(sql)
-  await connection.end()
-
-  console.log('Done! Database "employee_management" is ready.')
-  console.log('Test login: admin@gmail.com / mi@123')
 }
 
 run().catch((error) => {
   console.error('\nDatabase setup failed:\n')
   if (error.code === 'ECONNREFUSED') {
-    console.error('MySQL is not running. Start MySQL in XAMPP (or your MySQL service), then run again.')
+    console.error('MySQL is not running. Start MySQL (or your MySQL service), then run again.')
   } else if (error.code === 'ER_ACCESS_DENIED_ERROR') {
-    console.error('Wrong username/password. Update DB_USER and DB_PASSWORD in backend/.env')
+    console.error('Wrong database username/password. Update DB_USER and DB_PASSWORD in backend/.env')
   } else {
     console.error(error.message)
   }

@@ -1,74 +1,31 @@
 # Manthan Workforce — Employee Management System
 
-A full-stack employee task management platform for **Manthan Infotech**. Admins create and assign work; employees track and update tasks from a responsive dashboard.
-
-Built with **React (Vite)**, **Node.js/Express**, and **MySQL**.
+React (Vite) frontend in `emp-management/`, Express + MySQL/MariaDB backend in `backend/`.
 
 ## Features
 
-### Admin
-- Create and assign tasks to employees
-- Set priority, status, due date/time, category tag, and estimated completion
-- Attach files and reference links to tasks
-- View all tasks across the team
-- Check employee workload before assigning
+- Admin: create/assign tasks, attach files/links, view all tasks, check employee workload.
+- Employee: view assigned tasks, filter, mark completed/failed, receive notifications.
+- JWT auth with `admin`/`employee` roles and protected routes.
+- Bcrypt password hashes, login rate limiting, and authorized attachment downloads.
 
-### Employee
-- View assigned tasks with priority/status badges
-- Filter tasks by priority and status
-- Mark tasks as **completed** or **failed**
-- In-app notification banner for new assignments and reminders
-
-### Platform
-- JWT authentication with role-based access (`admin` / `employee`)
-- Protected routes (`/admin`, `/employee`)
-- Optional “stay signed in” (localStorage vs sessionStorage)
-- REST API with MySQL persistence
-
-## Tech Stack
-
-| Layer | Technologies |
-|---|---|
-| Frontend | React 19, Vite, React Router, Tailwind CSS 4 |
-| Backend | Node.js, Express 4, JWT, Multer, mysql2 |
-| Database | MySQL (XAMPP/MySQL Workbench/standalone) |
-
-## Project Structure
+## Project structure
 
 ```text
-Employee-Management-System/
-├── backend/                 # Express API + DB scripts/SQL
-│   ├── database/            # Schema + migrations
-│   ├── scripts/             # db:setup / db:reset / db:migrate / db:fix-passwords
-│   ├── src/                 # API source (routes, controllers, middleware)
-│   ├── .env.example
-│   └── package.json
-├── emp-management/          # React frontend (Vite)
-│   ├── src/
-│   ├── .env.example
-│   └── package.json
-├── README.md
-└── SETUP.md
+backend/
+  database/   schema and task migration SQL
+  scripts/    setup, password, and migration commands
+  src/        routes, controllers, middleware, utilities
+  index.js    npm start entry point
+emp-management/
+  src/        React app
+  netlify.toml
+render.yaml
 ```
 
-## Prerequisites
+## Local setup
 
-- [Node.js](https://nodejs.org/) (v18+ recommended)
-- [MySQL](https://www.mysql.com/) running locally (XAMPP or standalone)
-- Git
-
-## Quick Start (Local)
-
-### 1. Clone and start MySQL
-
-```bash
-git clone <your-repo-url>
-cd Employee-Management-System
-```
-
-Start MySQL (e.g. XAMPP Control Panel -> Start **MySQL**).
-
-### 2. Configure backend
+Start MySQL, then:
 
 ```bash
 cd backend
@@ -76,30 +33,16 @@ cp .env.example .env
 npm install
 ```
 
-Default `.env` works with XAMPP (`root` user, empty password). Update `DB_PASSWORD`/`JWT_SECRET` as needed.
-
-### 3. Create database (first time)
+Edit `backend/.env`. Set `ADMIN_PASSWORD`, `EMPLOYEE1_PASSWORD`, and `EMPLOYEE2_PASSWORD` to your own values. Emails and names can also be overridden there. No real passwords are stored in the repo.
 
 ```bash
 npm run db:setup
-npm run db:migrate
-```
-
-- `db:setup` creates `employee_management` and seeds demo users.
-- `db:migrate` creates/updates task, attachment, and notification tables.
-
-### 4. Start backend API
-
-```bash
 npm run dev
 ```
 
-API: `http://localhost:5000`  
-Health check: `http://localhost:5000/api/health` (should return DB connected)
+Do **not** run `npm run db:migrate` on a database with tasks you want to keep: that script drops and recreates task tables.
 
-### 5. Configure and start frontend
-
-Open a second terminal:
+In a second terminal:
 
 ```bash
 cd emp-management
@@ -108,74 +51,90 @@ npm install
 npm run dev
 ```
 
-Frontend: `http://localhost:5173`
-
-`emp-management/.env` should point to the local backend:
+`emp-management/.env` should contain:
 
 ```env
 VITE_API_URL=http://localhost:5000
 ```
 
-## Demo Credentials
+Open `http://localhost:5173` and log in with an email/password pair you set in `backend/.env`.
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@gmail.com` | `mi@123` |
-| Employee | `empganesh@gmail.com` | `emp1@123` |
-| Employee | `empsaurav@gmail.com` | `emp2@123` |
+## Password management
 
-- Admin dashboard: `/admin`
-- Employee dashboard: `/employee`
+- `npm run db:setup` seeds accounts with bcrypt hashes from the `ADMIN_*`, `EMPLOYEE1_*`, and `EMPLOYEE2_*` environment variables.
+- `npm run db:fix-passwords` rewrites those three passwords from the same variables.
+- `npm run db:hash-passwords` converts existing plain-text passwords in place to bcrypt hashes. It skips already-hashed users and does **not** touch tasks, attachments, or notifications.
+- On first successful login, any remaining plain-text password is automatically upgraded to a bcrypt hash.
 
-## Useful Commands
+Run these from `backend/`:
 
-### Backend (`backend/`)
-- `npm run dev` — start API with watch mode
-- `npm start` — start API
-- `npm run db:setup` — create DB + seed demo users
-- `npm run db:reset` — drop and recreate DB
-- `npm run db:migrate` — apply task schema migration
-- `npm run db:fix-passwords` — reset demo passwords
+```bash
+npm run db:hash-passwords
+npm run db:fix-passwords
+```
 
-### Frontend (`emp-management/`)
-- `npm run dev` — start Vite dev server
-- `npm run build` — production build
-- `npm run preview` — preview production build
-- `npm run lint` — run ESLint
+## Changing passwords on the deployed app
 
-## API Overview
+For a Render deployment:
+
+1. Open your backend service in the Render dashboard.
+2. Go to **Environment** and update `ADMIN_PASSWORD`, `EMPLOYEE1_PASSWORD`, and `EMPLOYEE2_PASSWORD` (and the matching `*_EMAIL` values if needed).
+3. Save changes; Render redeploys the service. `JWT_SECRET`, `DB_*`, and `CLIENT_URL` must stay set.
+4. Open **Shell** on that service, run `cd backend` only if the shell starts at the repository root, then run `npm run db:fix-passwords` (or `npm run db:hash-passwords` to convert legacy rows without resetting known passwords).
+5. Users sign in again with the new credentials. No passwords are printed by the commands.
+
+If your host has no shell, add a one-off job/process with the same environment variables and command, then remove it after it succeeds.
+
+## Security notes
+
+- Login is rate limited: 10 attempts per 15 minutes per IP by default. Tune with `LOGIN_RATE_LIMIT` and `LOGIN_RATE_WINDOW_MS`.
+- Uploads accept only pdf, png, jpg/jpeg, gif, webp, doc, docx, txt, and zip with matching MIME types. SVG, HTML, JS, PHP, and unknown types are rejected.
+- There is no public `/uploads` route. Files are served by `GET /api/attachments/:id` after JWT authentication; admins and the employee assigned to the task are allowed. The frontend fetches a blob with the Authorization header so `<img>` and file links still work.
+
+## Commands
+
+Backend (`backend/`):
+
+```bash
+npm run dev
+npm start
+npm run db:setup
+npm run db:reset
+npm run db:hash-passwords
+npm run db:fix-passwords
+npm run db:migrate   # destructive: drops task tables
+```
+
+Frontend (`emp-management/`):
+
+```bash
+npm run dev
+npm run build
+npm run preview
+npm run lint
+```
+
+## API overview
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
 | GET | `/api/health` | Public | API + DB health |
-| POST | `/api/auth/login` | Public | Login and receive JWT |
+| POST | `/api/auth/login` | Public | Login and receive JWT (rate limited) |
 | GET | `/api/auth/me` | Auth | Current user |
+| GET | `/api/attachments/:id` | Admin or assigned employee | Download an attachment |
 | GET | `/api/tasks/my` | Employee | Tasks assigned to current employee |
 | GET | `/api/tasks/all` | Admin | All tasks |
-| POST | `/api/tasks` | Admin | Create task (supports file uploads) |
-| PATCH | `/api/tasks/:id/status` | Employee | Mark task `completed` / `failed` |
-| GET | `/api/users/employees` | Admin | Employee list for assignment |
-| GET | `/api/users/employees/:id/workload` | Admin | Active task count for employee |
-| GET | `/api/notifications` | Auth | Notifications/reminders |
-| PATCH | `/api/notifications/read` | Auth | Mark notifications as read |
+| POST | `/api/tasks` | Admin | Create task |
+| PATCH | `/api/tasks/:id/status` | Employee | Mark task completed/failed |
+| GET | `/api/users/employees` | Admin | Employee list |
+| GET | `/api/users/employees/:id/workload` | Admin | Active task count |
+| GET | `/api/notifications` | Auth | Notifications |
+| PATCH | `/api/notifications/read` | Auth | Mark notifications read |
 
-Protected routes require: `Authorization: Bearer <token>`
-
-## Notes
-
-- This repo currently uses the **Node/Express backend** in `backend/` (no Java/Tomcat backend in this repository).
-- Uploaded task files are stored locally in `backend/uploads/` (gitignored) and served at `/uploads/...`.
-- Passwords are stored as plain text for demo/learning only. Do not use this auth approach in production.
+Protected routes require `Authorization: Bearer <token>`.
 
 ## Deployment
 
-### Frontend (Netlify/Vercel/static host)
-- Build command: `npm run build`
-- Publish directory: `dist`
-- Set `VITE_API_URL` to your deployed backend URL
+Frontend: build command `npm run build`, publish `dist`, set `VITE_API_URL` to the backend URL (`emp-management/netlify.toml` already configures Netlify SPA routing).
 
-### Backend (Render/Railway/VM)
-- Root directory: `backend`
-- Build command: `npm install`
-- Start command: `npm start`
-- Set env vars from `backend/.env.example` (`DB_*`, `JWT_SECRET`, `CLIENT_URL`, etc.)
+Backend: root directory `backend`, build `npm install`, start `npm start`, and set every variable from `backend/.env.example` in the host's environment dashboard. `render.yaml` documents the Render setup.

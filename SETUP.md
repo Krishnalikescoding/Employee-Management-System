@@ -1,26 +1,13 @@
 # Setup Guide (Local Development)
 
-This project runs as:
-- **Frontend:** React + Vite (`emp-management/`)
-- **Backend:** Node.js + Express (`backend/`)
-- **Database:** MySQL
+Frontend: React + Vite in `emp-management/`. Backend: Express + MySQL/MariaDB in `backend/`.
 
 ## 1. Prerequisites
 
-- Node.js 18+ (recommended)
-- MySQL running locally
-  - XAMPP (easy on Windows), or
-  - MySQL Server + MySQL Workbench / CLI
+- Node.js 18+
+- MySQL/MariaDB running on `localhost:3306` (or configure `DB_HOST`/`DB_PORT`)
 
-## 2. Start MySQL
-
-Make sure MySQL is running on `localhost:3306`.
-
-If using XAMPP:
-- Open XAMPP Control Panel
-- Start **MySQL**
-
-## 3. Backend Setup (`backend/`)
+## 2. Backend
 
 ```bash
 cd backend
@@ -28,56 +15,40 @@ cp .env.example .env
 npm install
 ```
 
-Edit `backend/.env` if your MySQL credentials differ.
+Edit `backend/.env`:
 
-Default local values:
+- DB settings: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
+- Auth: `JWT_SECRET`, `JWT_EXPIRES_IN`
+- Login limit: `LOGIN_RATE_LIMIT`, `LOGIN_RATE_WINDOW_MS`
+- Seed/reset passwords: `ADMIN_PASSWORD`, `EMPLOYEE1_PASSWORD`, `EMPLOYEE2_PASSWORD`
+- Optional seed overrides: `ADMIN_EMAIL`, `ADMIN_NAME`, `EMPLOYEE1_EMAIL`, `EMPLOYEE1_NAME`, `EMPLOYEE2_EMAIL`, `EMPLOYEE2_NAME`
+- Frontend origins: `CLIENT_URL` (comma-separated)
 
-```env
-PORT=5000
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=
-DB_NAME=employee_management
-JWT_SECRET=change_this_to_a_long_random_string
-JWT_EXPIRES_IN=7d
-CLIENT_URL=http://localhost:5173
-```
+Use long random values for real passwords and JWT secrets. Do not commit `backend/.env`.
 
-## 4. Create / Migrate Database
-
-From `backend/`:
+Create the schema and seed users:
 
 ```bash
 npm run db:setup
-npm run db:migrate
 ```
 
-What they do:
-- `npm run db:setup` — creates DB and seeds demo users
-- `npm run db:migrate` — creates task/attachment/notification tables (and resets old task data)
+This stores bcrypt hashes generated from the password variables above. If you already have plain-text passwords, run this instead to preserve all tasks:
 
-Useful DB commands:
-- `npm run db:reset` — drop and recreate DB from scratch
-- `npm run db:fix-passwords` — reset demo account passwords
+```bash
+npm run db:hash-passwords
+```
 
-## 5. Start Backend API
+Do not run `npm run db:migrate` on a database with tasks you want to keep; it drops task tables.
 
-From `backend/`:
+Start the API:
 
 ```bash
 npm run dev
 ```
 
-Backend runs on: `http://localhost:5000`
+Health check: `http://localhost:5000/api/health`.
 
-Check health:
-- `http://localhost:5000/api/health`
-- Expected: `{"status":"ok","database":"connected"}`
-
-## 6. Frontend Setup (`emp-management/`)
-
-Open a second terminal:
+## 3. Frontend
 
 ```bash
 cd emp-management
@@ -86,52 +57,35 @@ npm install
 npm run dev
 ```
 
-Frontend runs on: `http://localhost:5173`
-
-Make sure `emp-management/.env` contains:
+`emp-management/.env`:
 
 ```env
 VITE_API_URL=http://localhost:5000
 ```
 
-## 7. Login (Demo Accounts)
+Open `http://localhost:5173` and sign in with an email/password pair configured in `backend/.env`.
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@gmail.com` | `mi@123` |
-| Employee | `empganesh@gmail.com` | `emp1@123` |
-| Employee | `empsaurav@gmail.com` | `emp2@123` |
+## 4. Password commands
+
+From `backend/`:
+
+```bash
+npm run db:hash-passwords  # convert all legacy plain-text passwords in place
+npm run db:fix-passwords   # reset the three configured seed accounts from env vars
+```
+
+Both commands only write to `users.password`; tasks and attachments are untouched, and no passwords are printed.
+
+## 5. Deployed app
+
+Set `ADMIN_PASSWORD`, `EMPLOYEE1_PASSWORD`, `EMPLOYEE2_PASSWORD` (plus the matching `*_EMAIL` values if changed) and `JWT_SECRET`, `DB_*`, `CLIENT_URL` in your host's environment dashboard, for example Render -> your backend service -> Environment. Redeploy, then run `npm run db:fix-passwords` from the service shell (or a one-off job with the same env vars). Users log in again with the new values.
+
+If you only need to convert existing plain-text rows without changing credentials, run `npm run db:hash-passwords` instead.
 
 ## Troubleshooting
 
-### `ECONNREFUSED` / DB connection errors
-- MySQL is not running, or port/credentials in `backend/.env` are wrong.
-- Start MySQL and verify `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`.
-
-### Frontend shows "Cannot reach API..."
-- Backend is not running, or `VITE_API_URL` is wrong.
-- Confirm backend is on `http://localhost:5000` and restart `npm run dev` in `emp-management/` after changing `.env`.
-
-### CORS error in browser
-- Add your frontend URL to `CLIENT_URL` in `backend/.env` (comma-separated supported), then restart backend.
-
-### Login fails after DB reset / old local DB
-- Re-run:
-  ```bash
-  cd backend
-  npm run db:setup
-  npm run db:migrate
-  ```
-- Or reset demo passwords:
-  ```bash
-  npm run db:fix-passwords
-  ```
-
-### File uploads not appearing
-- Confirm backend is running (files are served by backend from `backend/uploads/`).
-- Check `POST /api/tasks` response in browser devtools/network tab.
-
-## Notes
-
-- The active backend for this repo is `backend/` (Node/Express). There is no `java-backend/` folder in this repository.
-- `backend/uploads/` is runtime storage and is gitignored.
+- `ECONNREFUSED`: start MySQL or check `DB_HOST`/`DB_PORT`/`DB_USER`/`DB_PASSWORD`.
+- `Cannot reach API`: confirm the backend is running and `VITE_API_URL` is correct, then restart Vite.
+- CORS error: add your frontend origin to `CLIENT_URL` and restart the backend.
+- Attachments not showing: the browser no longer uses `/uploads/...`; they are fetched from `/api/attachments/:id` with the signed-in token, so log in again if the session expired.
+- Too many login attempts: wait for the configured window or raise `LOGIN_RATE_LIMIT`.

@@ -1,21 +1,13 @@
-// Central API client used by the React app.
-// Uses VITE_API_URL when provided; falls back to deployed API for convenience.
 export const API_URL =
   import.meta.env.VITE_API_URL || 'https://manthan-infotech-workforce.onrender.com'
 
-// Auth token is stored in localStorage ("stay signed in") or sessionStorage.
 const getAuthToken = () =>
   localStorage.getItem('authToken') || sessionStorage.getItem('authToken')
 
-// Generic request helper: adds JSON/auth headers and normalizes errors.
 export const apiRequest = async (path, options = {}) => {
   const token = getAuthToken()
+  const headers = { ...(options.headers || {}) }
 
-  const headers = {
-    ...(options.headers || {}),
-  }
-
-  // Let the browser set multipart boundaries for FormData uploads.
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json'
   }
@@ -25,11 +17,9 @@ export const apiRequest = async (path, options = {}) => {
   }
 
   let response
+
   try {
-    response = await fetch(`${API_URL}${path}`, {
-      ...options,
-      headers,
-    })
+    response = await fetch(`${API_URL}${path}`, { ...options, headers })
   } catch {
     throw new Error(
       `Cannot reach API at ${API_URL}. ` +
@@ -47,6 +37,26 @@ export const apiRequest = async (path, options = {}) => {
   return data
 }
 
+export const getAttachmentBlobRequest = async (attachmentId) => {
+  const token = getAuthToken()
+  const headers = token ? { Authorization: `Bearer ${token}` } : {}
+
+  let response
+
+  try {
+    response = await fetch(`${API_URL}/api/attachments/${attachmentId}`, { headers })
+  } catch {
+    throw new Error('Could not reach the attachment API')
+  }
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}))
+    throw new Error(data.message || 'Could not load attachment')
+  }
+
+  return response.blob()
+}
+
 export const loginRequest = (email, password) =>
   apiRequest('/api/auth/login', {
     method: 'POST',
@@ -57,7 +67,8 @@ export const getMeRequest = () => apiRequest('/api/auth/me')
 export const getMyTasksRequest = () => apiRequest('/api/tasks/my')
 export const getAllTasksRequest = () => apiRequest('/api/tasks/all')
 export const getEmployeesRequest = () => apiRequest('/api/users/employees')
-export const getEmployeeWorkloadRequest = (id) => apiRequest(`/api/users/employees/${id}/workload`)
+export const getEmployeeWorkloadRequest = (id) =>
+  apiRequest(`/api/users/employees/${id}/workload`)
 
 export const createTaskRequest = (formData) =>
   apiRequest('/api/tasks', {

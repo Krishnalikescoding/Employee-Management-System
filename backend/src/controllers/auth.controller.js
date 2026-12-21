@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken'
 import pool from '../config/db.js'
+import { hashPassword, isBcryptHash, verifyPassword } from '../utils/passwords.js'
 
-// Shape the user object returned to the client (never include password).
 const toPublicUser = (row) => ({
   id: row.id,
   email: row.email,
@@ -9,7 +9,6 @@ const toPublicUser = (row) => ({
   role: row.role,
 })
 
-// POST /api/auth/login
 export const login = async (req, res) => {
   const { email, password } = req.body
 
@@ -33,9 +32,17 @@ export const login = async (req, res) => {
       return res.status(403).json({ message: 'Account is disabled' })
     }
 
-    // Project uses plain-text passwords for demo/learning purposes.
-    if (password !== user.password) {
+    const valid = await verifyPassword(password, user.password)
+
+    if (!valid) {
       return res.status(401).json({ message: 'Invalid credentials' })
+    }
+
+    if (!isBcryptHash(user.password)) {
+      await pool.query('UPDATE users SET password = ? WHERE id = ?', [
+        await hashPassword(password),
+        user.id,
+      ])
     }
 
     const token = jwt.sign(
@@ -54,7 +61,6 @@ export const login = async (req, res) => {
   }
 }
 
-// GET /api/auth/me (requires valid JWT)
 export const getMe = async (req, res) => {
   try {
     const [rows] = await pool.query(

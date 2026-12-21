@@ -1,35 +1,49 @@
 import fs from 'fs'
 import path from 'path'
+import { randomUUID } from 'crypto'
 import { fileURLToPath } from 'url'
 import multer from 'multer'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const uploadDir = path.resolve(__dirname, '../../uploads')
+export const uploadsDir = path.resolve(__dirname, '../../uploads')
 
-// Ensure the uploads directory exists before multer writes files.
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true })
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true })
 }
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadDir),
-  filename: (_req, file, cb) => {
-    // Strip unsafe characters to avoid path issues.
-    const safeName = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_')
-    cb(null, `${Date.now()}-${safeName}`)
-  },
-})
+const ALLOWED_MIME_BY_EXT = {
+  '.pdf': 'application/pdf',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.doc': 'application/msword',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.txt': 'text/plain',
+  '.zip': 'application/zip',
+}
 
-// Accept common document/image types for task attachments (max 5 files, 5MB each).
 export const uploadTaskFiles = multer({
-  storage,
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, uploadsDir),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase()
+      cb(null, `${Date.now()}-${randomUUID()}${ext}`)
+    },
+  }),
   limits: { fileSize: 5 * 1024 * 1024, files: 5 },
   fileFilter: (_req, file, cb) => {
-    const allowed = /\.(pdf|png|jpe?g|gif|webp|doc|docx|txt|zip)$/i
-    if (allowed.test(file.originalname) || file.mimetype.startsWith('image/')) {
-      cb(null, true)
-    } else {
-      cb(new Error('File type not allowed'))
+    const ext = path.extname(file.originalname).toLowerCase()
+
+    if (ext === '.svg' || file.mimetype.includes('svg')) {
+      return cb(new Error('SVG files are not allowed'))
     }
+
+    if (ALLOWED_MIME_BY_EXT[ext] !== file.mimetype) {
+      return cb(new Error('File type not allowed'))
+    }
+
+    return cb(null, true)
   },
 }).array('attachments', 5)

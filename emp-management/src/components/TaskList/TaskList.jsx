@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
-import { API_URL, updateTaskStatusRequest } from '../../api/api.js'
+import React, { useEffect, useState } from 'react'
+import { getAttachmentBlobRequest, updateTaskStatusRequest } from '../../api/api.js'
 import { PRIORITY_CLASS, STATUS_CLASS, STATUS_LABELS } from '../../constants/taskOptions.js'
-import { getAttachmentUrl, isImageAttachment } from '../../utils/attachments.js'
+import { isImageAttachment } from '../../utils/attachments.js'
 import EmptyState from '../shared/EmptyState.jsx'
 import '../../css/TaskList.css'
 
@@ -17,6 +17,75 @@ const formatDateTime = (dateStr, timeStr) => {
   })
 }
 
+const ProtectedAttachment = ({ file, image }) => {
+  const [url, setUrl] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (file.fileUrl || !file.id) return undefined
+
+    let objectUrl = ''
+    let active = true
+
+    getAttachmentBlobRequest(file.id)
+      .then((blob) => {
+        if (!active) return
+        objectUrl = URL.createObjectURL(blob)
+        setUrl(objectUrl)
+      })
+      .catch((err) => {
+        if (active) setError(err.message || 'Could not load attachment')
+      })
+
+    return () => {
+      active = false
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
+    }
+  }, [file.id, file.fileUrl])
+
+  if (file.fileUrl) {
+    return (
+      <a
+        className="task-attachment-file"
+        href={file.fileUrl}
+        target="_blank"
+        rel="noreferrer"
+      >
+        {file.fileName || 'Open link'}
+      </a>
+    )
+  }
+
+  if (error) {
+    return <span className="task-attachment-file">{file.fileName}: {error}</span>
+  }
+
+  if (!url) {
+    return <span className="task-attachment-file">Loading {file.fileName}…</span>
+  }
+
+  if (image) {
+    return (
+      <figure className="task-attachment-image">
+        <img src={url} alt={file.fileName || 'Task attachment'} loading="lazy" />
+        {file.fileName && <figcaption>{file.fileName}</figcaption>}
+      </figure>
+    )
+  }
+
+  return (
+    <a
+      className="task-attachment-file"
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      download={file.fileName || undefined}
+    >
+      {file.fileName || 'Open attachment'}
+    </a>
+  )
+}
+
 const TaskAttachments = ({ attachments }) => {
   const images = attachments.filter(isImageAttachment)
   const files = attachments.filter((file) => !isImageAttachment(file))
@@ -25,35 +94,16 @@ const TaskAttachments = ({ attachments }) => {
     <div className="task-attachments">
       {images.length > 0 && (
         <div className="task-attachment-images">
-          {images.map((file) => {
-            const src = getAttachmentUrl(file, API_URL)
-            if (!src) return null
-            return (
-              <figure className="task-attachment-image" key={file.id}>
-                <img src={src} alt={file.fileName || 'Task attachment'} loading="lazy" />
-                {file.fileName && <figcaption>{file.fileName}</figcaption>}
-              </figure>
-            )
-          })}
+          {images.map((file) => (
+            <ProtectedAttachment key={file.id} file={file} image />
+          ))}
         </div>
       )}
       {files.length > 0 && (
         <div className="task-attachment-files">
-          {files.map((file) => {
-            const href = getAttachmentUrl(file, API_URL)
-            if (!href) return null
-            return (
-              <a
-                key={file.id}
-                className="task-attachment-file"
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {file.fileName || 'Open attachment'}
-              </a>
-            )
-          })}
+          {files.map((file) => (
+            <ProtectedAttachment key={file.id} file={file} />
+          ))}
         </div>
       )}
     </div>
@@ -64,7 +114,6 @@ const TaskList = ({
   tasks = [],
   onTaskUpdated,
   hasActiveFilters = false,
-  totalCount = 0,
   onClearFilters,
 }) => {
   const [updatingId, setUpdatingId] = useState(null)
