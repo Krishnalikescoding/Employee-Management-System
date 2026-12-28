@@ -1,11 +1,23 @@
 import { Router } from 'express'
-import { getEmployees, getEmployeeWorkload } from '../controllers/users.controller.js'
+import {
+  createEmployee,
+  getEmployeeById,
+  getEmployeeWorkload,
+  getEmployees,
+  updateEmployee,
+  updateEmployeeStatus,
+} from '../controllers/users.controller.js'
 import { authenticate, requireRole } from '../middleware/auth.middleware.js'
 
 const router = Router()
 
-// Admin-only endpoints used by the task creation form.
-router.get('/employees', authenticate, requireRole('admin'), getEmployees)
-router.get('/employees/:id/workload', authenticate, requireRole('admin'), getEmployeeWorkload)
+const adminOnly = [authenticate, requireRole('admin')]
+
+router.get('/employees', ...adminOnly, getEmployees)
+router.get('/employees/:id/workload', ...adminOnly, getEmployeeWorkload)
+router.get('/employees/:id', ...adminOnly, getEmployeeById)
+router.post('/employees', ...adminOnly, createEmployee)
+router.put('/employees/:id', ...adminOnly, updateEmployee)
+router.patch('/employees/:id/status', ...adminOnly, updateEmployeeStatus)
 
 export default router

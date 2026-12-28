@@ -4,7 +4,7 @@ React (Vite) frontend in `emp-management/`, Express + MySQL/MariaDB backend in `
 
 ## Features
 
-- Admin: create/assign tasks, attach files/links, view all tasks, check employee workload.
+- Admin: create/assign tasks, attach files/links, view all tasks, check employee workload, manage employee accounts.
 - Employee: view assigned tasks, filter, mark completed/failed, receive notifications.
 - JWT auth with `admin`/`employee` roles and protected routes.
 - Bcrypt password hashes, login rate limiting, and authorized attachment downloads.
@@ -41,6 +41,8 @@ npm run dev
 ```
 
 Do **not** run `npm run db:migrate` on a database with tasks you want to keep: that script drops and recreates task tables.
+
+For an existing database, run `npm run db:employees` from `backend/` to add the employee detail columns without touching users, tasks, or notifications.
 
 In a second terminal:
 
@@ -102,6 +104,7 @@ npm run db:setup
 npm run db:reset
 npm run db:hash-passwords
 npm run db:fix-passwords
+npm run db:employees # additive: employee detail columns
 npm run db:migrate   # destructive: drops task tables
 ```
 
@@ -126,7 +129,11 @@ npm run lint
 | GET | `/api/tasks/all` | Admin | All tasks |
 | POST | `/api/tasks` | Admin | Create task |
 | PATCH | `/api/tasks/:id/status` | Employee | Mark task completed/failed |
-| GET | `/api/users/employees` | Admin | Employee list |
+| GET | `/api/users/employees` | Admin | Employee list (active and deactivated) |
+| GET | `/api/users/employees/:id` | Admin | Employee details |
+| POST | `/api/users/employees` | Admin | Add employee with temporary password |
+| PUT | `/api/users/employees/:id` | Admin | Update name, phone, and designation |
+| PATCH | `/api/users/employees/:id/status` | Admin | Deactivate or reactivate account |
 | GET | `/api/users/employees/:id/workload` | Admin | Active task count |
 | GET | `/api/notifications` | Auth | Notifications |
 | PATCH | `/api/notifications/read` | Auth | Mark notifications read |

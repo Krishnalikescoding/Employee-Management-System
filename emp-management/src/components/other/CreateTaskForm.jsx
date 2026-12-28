@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   createTaskRequest,
   getEmployeesRequest,
@@ -9,7 +9,7 @@ import "../../css/CreateTaskForm.css";
 
 const MAX_DESCRIPTION = 2000;
 
-const CreateTaskForm = ({ onTaskCreated }) => {
+const CreateTaskForm = ({ onTaskCreated, employeesVersion = 0 }) => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -28,20 +28,23 @@ const CreateTaskForm = ({ onTaskCreated }) => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  useEffect(() => {
-    const loadEmployees = async () => {
-      try {
-        const data = await getEmployeesRequest();
-        setEmployees(data.employees);
-        if (data.employees.length > 0) {
-          setEmployeeId(String(data.employees[0].id));
-        }
-      } catch (err) {
-        setError(err.message || "Failed to load employees");
-      }
-    };
-    loadEmployees();
+  const loadEmployees = useCallback(async () => {
+    try {
+      const data = await getEmployeesRequest();
+      const active = data.employees.filter((emp) => emp.isActive);
+      setEmployees(active);
+      setEmployeeId((current) => {
+        if (active.some((emp) => String(emp.id) === String(current))) return current;
+        return active.length > 0 ? String(active[0].id) : "";
+      });
+    } catch (err) {
+      setError(err.message || "Failed to load employees");
+    }
   }, []);
+
+  useEffect(() => {
+    loadEmployees();
+  }, [loadEmployees, employeesVersion]);
 
   useEffect(() => {
     if (!employeeId) return;

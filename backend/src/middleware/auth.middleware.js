@@ -1,7 +1,8 @@
 import jwt from 'jsonwebtoken'
+import pool from '../config/db.js'
 
-// Verifies a Bearer JWT and attaches the decoded payload to req.user.
-export const authenticate = (req, res, next) => {
+// Verifies a Bearer JWT, checks the account is still active, and attaches the payload to req.user.
+export const authenticate = async (req, res, next) => {
   const header = req.headers.authorization
 
   if (!header || !header.startsWith('Bearer ')) {
@@ -10,13 +11,32 @@ export const authenticate = (req, res, next) => {
 
   const token = header.split(' ')[1]
 
+  let decoded
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET)
-    req.user = decoded
-    next()
+    decoded = jwt.verify(token, process.env.JWT_SECRET)
   } catch {
     return res.status(401).json({ message: 'Invalid or expired token' })
   }
+
+  try {
+    const [rows] = await pool.query('SELECT is_active FROM users WHERE id = ? LIMIT 1', [
+      decoded.id,
+    ])
+
+    if (rows.length === 0) {
+      return res.status(401).json({ message: 'Invalid or expired token' })
+    }
+
+    if (!rows[0].is_active) {
+      return res.status(403).json({ message: 'Account is disabled' })
+    }
+  } catch (error) {
+    console.error('Authenticate error:', error)
+    return res.status(500).json({ message: 'Server error' })
+  }
+
+  req.user = decoded
+  next()
 }
 
 // Ensures the authenticated user has one of the allowed roles.

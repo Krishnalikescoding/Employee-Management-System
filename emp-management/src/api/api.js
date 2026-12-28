@@ -67,6 +67,22 @@ export const getMeRequest = () => apiRequest('/api/auth/me')
 export const getMyTasksRequest = () => apiRequest('/api/tasks/my')
 export const getAllTasksRequest = () => apiRequest('/api/tasks/all')
 export const getEmployeesRequest = () => apiRequest('/api/users/employees')
+export const getEmployeeRequest = (id) => apiRequest(`/api/users/employees/${id}`)
+export const createEmployeeRequest = (employee) =>
+  apiRequest('/api/users/employees', {
+    method: 'POST',
+    body: JSON.stringify(employee),
+  })
+export const updateEmployeeRequest = (id, employee) =>
+  apiRequest(`/api/users/employees/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(employee),
+  })
+export const updateEmployeeStatusRequest = (id, isActive) =>
+  apiRequest(`/api/users/employees/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ isActive }),
+  })
 export const getEmployeeWorkloadRequest = (id) =>
   apiRequest(`/api/users/employees/${id}/workload`)
 
