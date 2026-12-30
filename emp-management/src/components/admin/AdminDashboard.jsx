@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import Header from "../other/Header";
-import CreateTaskForm from "../other/CreateTaskForm";
-import AdminDashBoardTaskList from "../other/AdminDashBoardTaskList";
+import Header from "../shared/Header.jsx";
+import CreateTaskForm from "./CreateTaskForm.jsx";
+import AdminDashBoardTaskList from "./AdminDashBoardTaskList.jsx";
 import EmployeesSection from "./EmployeesSection.jsx";
 import "../../css/Employees.css";
 

@@ -31,7 +31,9 @@ export const apiRequest = async (path, options = {}) => {
   const data = await response.json().catch(() => ({}))
 
   if (!response.ok) {
-    throw new Error(data.message || 'Request failed')
+    const error = new Error(data.message || 'Request failed')
+    error.data = data
+    throw error
   }
 
   return data
@@ -67,7 +69,6 @@ export const getMeRequest = () => apiRequest('/api/auth/me')
 export const getMyTasksRequest = () => apiRequest('/api/tasks/my')
 export const getAllTasksRequest = () => apiRequest('/api/tasks/all')
 export const getEmployeesRequest = () => apiRequest('/api/users/employees')
-export const getEmployeeRequest = (id) => apiRequest(`/api/users/employees/${id}`)
 export const createEmployeeRequest = (employee) =>
   apiRequest('/api/users/employees', {
     method: 'POST',
@@ -82,6 +83,11 @@ export const updateEmployeeStatusRequest = (id, isActive) =>
   apiRequest(`/api/users/employees/${id}/status`, {
     method: 'PATCH',
     body: JSON.stringify({ isActive }),
+  })
+// Fails with error.data.taskCount if the employee has tasks and deleteTasks is false.
+export const deleteEmployeeRequest = (id, deleteTasks = false) =>
+  apiRequest(`/api/users/employees/${id}${deleteTasks ? '?deleteTasks=true' : ''}`, {
+    method: 'DELETE',
   })
 export const getEmployeeWorkloadRequest = (id) =>
   apiRequest(`/api/users/employees/${id}/workload`)

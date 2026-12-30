@@ -1,7 +1,7 @@
 import React, { useContext } from 'react'
-import Login from './components/Auth/Login.jsx'
-import EmployeeDashboard from './components/Dashboard/EmployeeDashboard.jsx'
-import AdminDashboard from './components/Dashboard/AdminDashboard.jsx'
+import Login from './components/Login.jsx'
+import EmployeeDashboard from './components/employee/EmployeeDashboard.jsx'
+import AdminDashboard from './components/admin/AdminDashboard.jsx'
 import { AuthContext } from './context/AuthProvider.jsx'
 import { Routes, Route, useNavigate, Navigate } from 'react-router-dom'
 

@@ -1,3 +1,5 @@
+import { isPasswordTooLong } from '../src/utils/passwords.js'
+
 const SEED_USERS = [
   {
     role: 'admin',
@@ -39,6 +41,10 @@ export const getSeedUsers = () => {
 
   if (missing.length) {
     throw new Error(`Set ${missing.join(', ')} in backend/.env before running this command.`)
+  }
+
+  if (users.some((user) => isPasswordTooLong(user.password))) {
+    throw new Error('Seed passwords must be at most 72 bytes.')
   }
 
   const emails = users.map((user) => user.email)

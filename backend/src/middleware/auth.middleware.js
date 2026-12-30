@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken'
 import pool from '../config/db.js'
+import { logError } from '../utils/logError.js'
 
 // Verifies a Bearer JWT, checks the account is still active, and attaches the payload to req.user.
 export const authenticate = async (req, res, next) => {
@@ -19,7 +20,7 @@ export const authenticate = async (req, res, next) => {
   }
 
   try {
-    const [rows] = await pool.query('SELECT is_active FROM users WHERE id = ? LIMIT 1', [
+    const [rows] = await pool.query('SELECT role, is_active FROM users WHERE id = ? LIMIT 1', [
       decoded.id,
     ])
 
@@ -30,19 +31,20 @@ export const authenticate = async (req, res, next) => {
     if (!rows[0].is_active) {
       return res.status(403).json({ message: 'Account is disabled' })
     }
+
+    req.user = { ...decoded, role: rows[0].role }
   } catch (error) {
-    console.error('Authenticate error:', error)
+    logError('Authenticate error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 
-  req.user = decoded
   next()
 }
 
 // Ensures the authenticated user has one of the allowed roles.
 export const requireRole = (...roles) => (req, res, next) => {
   if (!roles.includes(req.user.role)) {
-    return res.status(403).json({ message: 'Access denied' })
+    return res.status(403).json({ message: `${roles.join(' or ')} access required` })
   }
   next()
 }

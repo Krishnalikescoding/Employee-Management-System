@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import {
   createEmployee,
+  deleteEmployee,
   getEmployeeById,
   getEmployeeWorkload,
   getEmployees,
@@ -19,5 +20,6 @@ router.get('/employees/:id', ...adminOnly, getEmployeeById)
 router.post('/employees', ...adminOnly, createEmployee)
 router.put('/employees/:id', ...adminOnly, updateEmployee)
 router.patch('/employees/:id/status', ...adminOnly, updateEmployeeStatus)
+router.delete('/employees/:id', ...adminOnly, deleteEmployee)
 
 export default router

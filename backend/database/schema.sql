@@ -1,15 +1,25 @@
--- Task schema migration (run after 01_phase1_schema_and_seed.sql).
--- Rebuilds task-related tables. WARNING: drops existing task/attachment/notification data.
--- Run via: npm run db:migrate
-USE employee_management;
+-- Full database schema. Applied by `npm run db:setup`, which selects the database from DB_NAME.
+-- Only creates missing tables; existing tables and data are left alone.
 
-SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS task_notifications;
-DROP TABLE IF EXISTS task_attachments;
-DROP TABLE IF EXISTS tasks;
-SET FOREIGN_KEY_CHECKS = 1;
+CREATE TABLE IF NOT EXISTS users (
+  id            INT UNSIGNED      NOT NULL AUTO_INCREMENT,
+  email         VARCHAR(255)      NOT NULL,
+  password      VARCHAR(255)      NOT NULL COMMENT 'bcrypt hash',
+  first_name    VARCHAR(100)      NOT NULL,
+  last_name     VARCHAR(100)      NULL,
+  phone_number  VARCHAR(30)       NULL,
+  designation   VARCHAR(100)      NULL,
+  joining_date  DATE              NULL,
+  role          ENUM('admin', 'employee') NOT NULL DEFAULT 'employee',
+  is_active     TINYINT(1)        NOT NULL DEFAULT 1,
+  created_at    TIMESTAMP         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    TIMESTAMP         NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_users_email (email),
+  KEY idx_users_role (role)
+) ENGINE=InnoDB;
 
-CREATE TABLE tasks (
+CREATE TABLE IF NOT EXISTS tasks (
   id                   INT UNSIGNED      NOT NULL AUTO_INCREMENT,
   task_code            VARCHAR(20)       NOT NULL,
   employee_id          INT UNSIGNED      NOT NULL,
@@ -41,7 +51,7 @@ CREATE TABLE tasks (
     FOREIGN KEY (assigned_by_id) REFERENCES users (id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE task_attachments (
+CREATE TABLE IF NOT EXISTS task_attachments (
   id         INT UNSIGNED  NOT NULL AUTO_INCREMENT,
   task_id    INT UNSIGNED  NOT NULL,
   file_name  VARCHAR(255)  NOT NULL,
@@ -55,7 +65,7 @@ CREATE TABLE task_attachments (
     FOREIGN KEY (task_id) REFERENCES tasks (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE task_notifications (
+CREATE TABLE IF NOT EXISTS task_notifications (
   id         INT UNSIGNED  NOT NULL AUTO_INCREMENT,
   user_id    INT UNSIGNED  NOT NULL,
   task_id    INT UNSIGNED  NOT NULL,

@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react'
-import { AuthContext } from '../../context/AuthProvider.jsx'
-import { APP_NAME, APP_TAGLINE, COMPANY_NAME } from '../../constants/branding.js'
-import '../../css/Login.css'
+import { AuthContext } from '../context/AuthProvider.jsx'
+import { APP_NAME, APP_TAGLINE, COMPANY_NAME } from '../constants/branding.js'
+import '../css/Login.css'
 
 const Login = ({ handleLogin, loading }) => {
   const { getStaySignedInDefault } = useContext(AuthContext)

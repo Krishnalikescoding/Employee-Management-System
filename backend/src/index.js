@@ -2,6 +2,7 @@ import cors from 'cors'
 import dotenv from 'dotenv'
 import express from 'express'
 import pool from './config/db.js'
+import { logError } from './utils/logError.js'
 import authRoutes from './routes/auth.routes.js'
 import attachmentsRoutes from './routes/attachments.routes.js'
 import tasksRoutes from './routes/tasks.routes.js'
@@ -62,7 +63,12 @@ app.use('/api/users', usersRoutes)
 app.use('/api/notifications', notificationsRoutes)
 
 app.use((err, _req, res, _next) => {
-  console.error(err)
+  // The parser error contains the raw request body (possibly a password), so it is not logged.
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'Invalid JSON in request body' })
+  }
+
+  logError('Unhandled error:', err)
   res.status(500).json({ message: 'Internal server error' })
 })
 

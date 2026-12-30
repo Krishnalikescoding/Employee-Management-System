@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken'
 import pool from '../config/db.js'
+import { logError } from '../utils/logError.js'
 import { hashPassword, isBcryptHash, verifyPassword } from '../utils/passwords.js'
 
 const toPublicUser = (row) => ({
@@ -9,11 +10,31 @@ const toPublicUser = (row) => ({
   role: row.role,
 })
 
+// Temporary: replaces a legacy plain-text password with a hash after a correct login.
+// Remove this and the plain-text branch in verifyPassword once db:hash-passwords has been run.
+const upgradeLegacyPassword = async (user, plainPassword) => {
+  try {
+    // Matching the old value avoids overwriting a password that was changed in the meantime.
+    await pool.query('UPDATE users SET password = ? WHERE id = ? AND password = ?', [
+      await hashPassword(plainPassword),
+      user.id,
+      user.password,
+    ])
+  } catch (error) {
+    // The password was correct, so a failed upgrade should not block the login.
+    logError('Password upgrade error:', error)
+  }
+}
+
 export const login = async (req, res) => {
-  const { email, password } = req.body
+  const { email, password } = req.body || {}
 
   if (!email || !password) {
     return res.status(400).json({ message: 'Email and password are required' })
+  }
+
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ message: 'Email and password must be text' })
   }
 
   try {
@@ -39,10 +60,7 @@ export const login = async (req, res) => {
     }
 
     if (!isBcryptHash(user.password)) {
-      await pool.query('UPDATE users SET password = ? WHERE id = ?', [
-        await hashPassword(password),
-        user.id,
-      ])
+      await upgradeLegacyPassword(user, password)
     }
 
     const token = jwt.sign(
@@ -56,7 +74,7 @@ export const login = async (req, res) => {
       user: toPublicUser(user),
     })
   } catch (error) {
-    console.error('Login error:', error)
+    logError('Login error:', error)
     return res.status(500).json({ message: 'Server error during login' })
   }
 }
@@ -74,7 +92,7 @@ export const getMe = async (req, res) => {
 
     return res.json({ user: toPublicUser(rows[0]) })
   } catch (error) {
-    console.error('Get me error:', error)
+    logError('Get me error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 }

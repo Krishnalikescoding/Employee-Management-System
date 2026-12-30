@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { getMyTasksRequest } from "../../api/api.js";
 import { useTaskFilters } from "../../hooks/useTaskFilters.js";
-import TaskNumber from "../other/TaskNumber";
-import TaskList from "../TaskList/TaskList";
-import Header from "../other/Header";
-import NotificationBanner from "../other/NotificationBanner";
+import TaskNumber from "./TaskNumber.jsx";
+import TaskList from "./TaskList.jsx";
+import Header from "../shared/Header.jsx";
+import NotificationBanner from "./NotificationBanner.jsx";
 import TaskFilters from "../shared/TaskFilters.jsx";
 import DashboardSkeleton from "../shared/DashboardSkeleton.jsx";
 

@@ -2,22 +2,14 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import mysql from 'mysql2/promise'
-import dotenv from 'dotenv'
-
-dotenv.config()
+import { dbConfig } from '../src/config/db.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const sqlPath = path.resolve(__dirname, '../database/03_employee_management.sql')
-const dbName = process.env.DB_NAME || 'employee_management'
+const sqlPath = path.resolve(__dirname, '../database/employee_columns.sql')
+const dbName = dbConfig.database
 
 const run = async () => {
-  const connection = await mysql.createConnection({
-    host: process.env.DB_HOST || 'localhost',
-    port: Number(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: dbName,
-  })
+  const connection = await mysql.createConnection(dbConfig)
 
   try {
     const [columns] = await connection.query(

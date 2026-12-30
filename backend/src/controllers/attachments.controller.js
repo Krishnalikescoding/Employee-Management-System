@@ -1,5 +1,6 @@
 import path from 'path'
 import pool from '../config/db.js'
+import { logError } from '../utils/logError.js'
 import { uploadsDir } from '../middleware/upload.middleware.js'
 
 export const downloadAttachment = async (req, res) => {
@@ -42,7 +43,7 @@ export const downloadAttachment = async (req, res) => {
       }
     })
   } catch (error) {
-    console.error('Download attachment error:', error)
+    logError('Download attachment error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 }

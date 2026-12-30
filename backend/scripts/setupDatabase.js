@@ -2,59 +2,69 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import mysql from 'mysql2/promise'
-import dotenv from 'dotenv'
+import { dbConfig } from '../src/config/db.js'
 import { hashPassword } from '../src/utils/passwords.js'
-import { getSeedUsers } from './userCredentials.js'
-
-dotenv.config()
+import { getSeedUsers } from './seedUsers.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const sqlPath = path.resolve(__dirname, '../database/01_phase1_schema_and_seed.sql')
-const dbName = process.env.DB_NAME || 'employee_management'
+const schemaPath = path.resolve(__dirname, '../database/schema.sql')
+const { database: dbName, ...serverConfig } = dbConfig
 const shouldReset = process.argv.includes('--reset')
+
+const databaseExists = async (connection) => {
+  const [rows] = await connection.query(
+    'SELECT 1 FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?',
+    [dbName]
+  )
+  return rows.length > 0
+}
+
+const countUsers = async (connection) => {
+  const [tables] = await connection.query("SHOW TABLES LIKE 'users'")
+  if (!tables.length) return 0
+  const [[{ count }]] = await connection.query('SELECT COUNT(*) AS count FROM users')
+  return count
+}
 
 const run = async () => {
   console.log('Connecting to MySQL...')
-
-  const connection = await mysql.createConnection({
-    host: process.env.DB_HOST || 'localhost',
-    port: Number(process.env.DB_PORT) || 3306,
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    multipleStatements: true,
-  })
+  const connection = await mysql.createConnection({ ...serverConfig, multipleStatements: true })
 
   try {
-    if (shouldReset) {
-      console.log(`Resetting database "${dbName}"...`)
-      await connection.query(`DROP DATABASE IF EXISTS \`${dbName}\``)
-    } else {
-      const [databases] = await connection.query('SHOW DATABASES LIKE ?', [dbName])
+    let exists = await databaseExists(connection)
+    let userCount = 0
 
-      if (databases.length > 0) {
-        await connection.query(`USE \`${dbName}\``)
-        const [tables] = await connection.query("SHOW TABLES LIKE 'users'")
-
-        if (tables.length > 0) {
-          const [[{ count }]] = await connection.query('SELECT COUNT(*) AS count FROM users')
-
-          if (count > 0) {
-            console.log(`Database "${dbName}" is already set up (${count} users).`)
-            console.log('Nothing to do. Start the app with: npm run dev')
-            console.log('To wipe and recreate from scratch: npm run db:reset')
-            return
-          }
-        }
-      }
+    if (exists && !shouldReset) {
+      await connection.query(`USE \`${dbName}\``)
+      userCount = await countUsers(connection)
     }
 
-    const users = getSeedUsers()
-    const sql = fs.readFileSync(sqlPath, 'utf8')
+    // Read the seed accounts first, so missing settings stop the script before any change.
+    const seedUsers = userCount === 0 ? getSeedUsers() : []
 
-    console.log('Running database setup from:', sqlPath)
-    await connection.query(sql)
+    if (exists && shouldReset) {
+      console.log(`Resetting database "${dbName}"...`)
+      await connection.query(`DROP DATABASE \`${dbName}\``)
+      exists = false
+    }
 
-    for (const user of users) {
+    if (!exists) {
+      await connection.query(
+        `CREATE DATABASE \`${dbName}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+      )
+    }
+
+    await connection.query(`USE \`${dbName}\``)
+    await connection.query(fs.readFileSync(schemaPath, 'utf8'))
+
+    if (userCount > 0) {
+      console.log(`Database "${dbName}" is already set up (${userCount} users).`)
+      console.log('Existing data was kept; only missing tables were created.')
+      console.log('To wipe and recreate from scratch: npm run db:reset')
+      return
+    }
+
+    for (const user of seedUsers) {
       const hash = await hashPassword(user.password)
       await connection.query(
         'INSERT IGNORE INTO users (email, password, first_name, role) VALUES (?, ?, ?, ?)',
@@ -63,7 +73,7 @@ const run = async () => {
     }
 
     console.log('Done! Database is ready with bcrypt-hashed passwords.')
-    console.log(`Login with any email/password pair configured in backend/.env.`)
+    console.log('Login with any email/password pair configured in backend/.env.')
   } finally {
     await connection.end()
   }

@@ -12,20 +12,36 @@ React (Vite) frontend in `emp-management/`, Express + MySQL/MariaDB backend in `
 ## Project structure
 
 ```text
-backend/
-  database/   schema and task migration SQL
-  scripts/    setup, password, and migration commands
-  src/        routes, controllers, middleware, utilities
-  index.js    npm start entry point
-emp-management/
-  src/        React app
-  netlify.toml
-render.yaml
+backend/                  Express API
+  database/
+    schema.sql            all tables (applied by db:setup)
+    employee_columns.sql  adds employee detail columns to older databases
+  scripts/                database setup, migration, and password commands
+  src/
+    index.js              app setup and route registration
+    config/               MySQL connection settings
+    routes/               URL -> controller mapping
+    controllers/          request handling and database queries
+    middleware/           login check, rate limit, file uploads
+    utils/                passwords.js (all hashing), validation, safe error logging
+  index.js                entry point used by npm start
+emp-management/           React frontend
+  src/
+    components/
+      Login.jsx
+      admin/              admin dashboard, task form, employee management
+      employee/           employee dashboard, task list, notifications
+      shared/             used by both dashboards
+    api/                  all backend calls
+    context/              login session
+    constants/ css/ hooks/ utils/
+  netlify.toml            Netlify settings
+render.yaml               Render backend settings
 ```
 
 ## Local setup
 
-Start MySQL, then:
+You need Node.js 22 (at least 20.19) and MySQL/MariaDB. Start MySQL, then:
 
 ```bash
 cd backend
@@ -33,16 +49,16 @@ cp .env.example .env
 npm install
 ```
 
-Edit `backend/.env`. Set `ADMIN_PASSWORD`, `EMPLOYEE1_PASSWORD`, and `EMPLOYEE2_PASSWORD` to your own values. Emails and names can also be overridden there. No real passwords are stored in the repo.
+Edit `backend/.env`. Set the `DB_*` values, a long random `JWT_SECRET`, and `ADMIN_PASSWORD`, `EMPLOYEE1_PASSWORD`, and `EMPLOYEE2_PASSWORD` to your own values (at most 72 bytes each). Emails and names can also be overridden there. No real passwords are stored in the repo.
 
 ```bash
 npm run db:setup
 npm run dev
 ```
 
-Do **not** run `npm run db:migrate` on a database with tasks you want to keep: that script drops and recreates task tables.
+`db:setup` creates the database named in `DB_NAME`, all tables, and the three accounts. On a database that already has users it only creates missing tables and keeps all existing data. Check the API at `http://localhost:5000/api/health`.
 
-For an existing database, run `npm run db:employees` from `backend/` to add the employee detail columns without touching users, tasks, or notifications.
+For an older database, run `npm run db:employees` from `backend/` to add the employee detail columns without touching users, tasks, or notifications.
 
 In a second terminal:
 
@@ -63,17 +79,19 @@ Open `http://localhost:5173` and log in with an email/password pair you set in `
 
 ## Password management
 
-- `npm run db:setup` seeds accounts with bcrypt hashes from the `ADMIN_*`, `EMPLOYEE1_*`, and `EMPLOYEE2_*` environment variables.
-- `npm run db:fix-passwords` rewrites those three passwords from the same variables.
-- `npm run db:hash-passwords` converts existing plain-text passwords in place to bcrypt hashes. It skips already-hashed users and does **not** touch tasks, attachments, or notifications.
-- On first successful login, any remaining plain-text password is automatically upgraded to a bcrypt hash.
+All hashing goes through `backend/src/utils/passwords.js` (bcryptjs, 12 rounds). Run these from `backend/`:
 
-Run these from `backend/`:
+- `npm run db:hash-passwords` converts every remaining plain-text password to a bcrypt hash. Users keep their current passwords, hashed rows are skipped, only `users.password` is written, and it is safe to run again.
+- `npm run db:fix-passwords` **resets** the three `ADMIN_*`, `EMPLOYEE1_*`, and `EMPLOYEE2_*` accounts to the passwords in the environment. Use it only when you want to change them.
+
+Back up the database before converting passwords, and keep the file outside the project and private:
 
 ```bash
+mysqldump --single-transaction -h DB_HOST -P DB_PORT -u DB_USER -p DB_NAME > ~/ems-backup.sql
 npm run db:hash-passwords
-npm run db:fix-passwords
 ```
+
+A remaining plain-text password is also upgraded on the user's next successful login. Once `db:hash-passwords` reports `0 user(s) hashed` and no skipped IDs, that fallback can be removed: `upgradeLegacyPassword` in `auth.controller.js` and the plain-text comparison in `passwords.js`.
 
 ## Changing passwords on the deployed app
 
@@ -101,11 +119,10 @@ Backend (`backend/`):
 npm run dev
 npm start
 npm run db:setup
-npm run db:reset
+npm run db:reset          # destructive: deletes the whole database
 npm run db:hash-passwords
 npm run db:fix-passwords
-npm run db:employees # additive: employee detail columns
-npm run db:migrate   # destructive: drops task tables
+npm run db:employees      # additive: employee detail columns
 ```
 
 Frontend (`emp-management/`):
@@ -134,6 +151,7 @@ npm run lint
 | POST | `/api/users/employees` | Admin | Add employee with temporary password |
 | PUT | `/api/users/employees/:id` | Admin | Update name, phone, and designation |
 | PATCH | `/api/users/employees/:id/status` | Admin | Deactivate or reactivate account |
+| DELETE | `/api/users/employees/:id` | Admin | Permanently delete employee; needs `?deleteTasks=true` if they have tasks |
 | GET | `/api/users/employees/:id/workload` | Admin | Active task count |
 | GET | `/api/notifications` | Auth | Notifications |
 | PATCH | `/api/notifications/read` | Auth | Mark notifications read |
@@ -145,3 +163,15 @@ Protected routes require `Authorization: Bearer <token>`.
 Frontend: build command `npm run build`, publish `dist`, set `VITE_API_URL` to the backend URL (`emp-management/netlify.toml` already configures Netlify SPA routing).
 
 Backend: root directory `backend`, build `npm install`, start `npm start`, and set every variable from `backend/.env.example` in the host's environment dashboard. `render.yaml` documents the Render setup.
+
+## Troubleshooting
+
+- `ECONNREFUSED`: start MySQL or check the `DB_*` values.
+- `Cannot reach API`: confirm the backend is running and `VITE_API_URL` is correct, then restart Vite.
+- CORS error: add your frontend origin to `CLIENT_URL` (comma-separated) and restart the backend.
+- Attachments not showing: log in again if the session expired.
+- Too many login attempts: wait for the configured window or raise `LOGIN_RATE_LIMIT`.
+
+## Author
+
+**Krishna Gupta**: [Portfolio](https://krishnaguptadev.netlify.app/) · [LinkedIn](https://www.linkedin.com/in/krishna-gupta-169a02370/) · guptakrishnadhananjay@gmail.com

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   createEmployeeRequest,
+  deleteEmployeeRequest,
   getEmployeesRequest,
   updateEmployeeRequest,
   updateEmployeeStatusRequest,
@@ -165,6 +166,41 @@ const EmployeesSection = ({ onEmployeesChanged }) => {
       onEmployeesChanged?.();
     } catch (err) {
       setError(err.message || "Could not update account status");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDelete = async (employee) => {
+    const label = `${employee.fullName} (${employee.employeeId})`;
+
+    if (!window.confirm(`Permanently delete ${label}? This cannot be undone.`)) {
+      return;
+    }
+
+    setBusyId(employee.id);
+    setNotice("");
+    setError("");
+    try {
+      try {
+        await deleteEmployeeRequest(employee.id);
+      } catch (err) {
+        const taskCount = err.data?.taskCount;
+        if (!taskCount) throw err;
+
+        const confirmed = window.confirm(
+          `${label} has ${taskCount} task(s). Deleting them also permanently deletes those tasks, including completed ones, with their attachments.\n\nTo keep the tasks, press Cancel and use Deactivate instead.\n\nDelete the employee and all their tasks?`
+        );
+        if (!confirmed) return;
+        await deleteEmployeeRequest(employee.id, true);
+      }
+
+      if (editingId === employee.id) closeForm();
+      setNotice(`${employee.fullName} was deleted.`);
+      await loadEmployees();
+      onEmployeesChanged?.();
+    } catch (err) {
+      setError(err.message || "Could not delete employee");
     } finally {
       setBusyId(null);
     }
@@ -463,6 +499,14 @@ const EmployeesSection = ({ onEmployeesChanged }) => {
                         : employee.isActive
                           ? "Deactivate"
                           : "Reactivate"}
+                    </button>
+                    <button
+                      type="button"
+                      className="employees-action--danger"
+                      onClick={() => handleDelete(employee)}
+                      disabled={busyId === employee.id}
+                    >
+                      Delete
                     </button>
                   </td>
                 </tr>

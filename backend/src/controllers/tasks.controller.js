@@ -1,4 +1,5 @@
 import pool from '../config/db.js'
+import { logError } from '../utils/logError.js'
 import {
   buildRemindAt,
   fetchTasksWithAttachments,
@@ -39,7 +40,7 @@ export const getMyTasks = async (req, res) => {
     )
     return res.json({ tasks })
   } catch (error) {
-    console.error('Get my tasks error:', error)
+    logError('Get my tasks error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 }
@@ -56,7 +57,7 @@ export const getAllTasks = async (req, res) => {
     )
     return res.json({ tasks })
   } catch (error) {
-    console.error('Get all tasks error:', error)
+    logError('Get all tasks error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 }
@@ -148,7 +149,7 @@ export const createTask = async (req, res) => {
 
     return res.status(201).json({ task: tasks[0] })
   } catch (error) {
-    console.error('Create task error:', error)
+    logError('Create task error:', error)
     return res.status(500).json({ message: error.message || 'Server error' })
   }
 }
@@ -202,7 +203,7 @@ export const updateTaskStatus = async (req, res) => {
 
     return res.json({ task: tasks[0] })
   } catch (error) {
-    console.error('Update task status error:', error)
+    logError('Update task status error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 }

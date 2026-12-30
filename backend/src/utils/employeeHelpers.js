@@ -1,3 +1,5 @@
+import { isPasswordTooLong } from './passwords.js'
+
 export const formatEmployeeId = (id) => `EMP-${String(id).padStart(4, '0')}`
 
 export const EMPLOYEE_SELECT = `
@@ -48,8 +50,8 @@ export const validateCreateEmployee = (body = {}) => {
     errors.push('Designation is required (max 100 characters)')
   }
   if (!isValidDate(body.joiningDate)) errors.push('A valid joining date is required')
-  if (typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 72) {
-    errors.push('Temporary password must be between 8 and 72 characters')
+  if (typeof body.password !== 'string' || body.password.length < 8 || isPasswordTooLong(body.password)) {
+    errors.push('Temporary password must be at least 8 characters and at most 72 bytes')
   }
 
   return errors

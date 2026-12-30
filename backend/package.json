@@ -10,7 +10,6 @@
     "db:reset": "node scripts/setupDatabase.js --reset",
     "db:fix-passwords": "node scripts/fixPasswords.js",
     "db:hash-passwords": "node scripts/hashPasswords.js",
-    "db:migrate": "node scripts/runMigration.js",
     "db:employees": "node scripts/migrateEmployees.js"
   },
   "dependencies": {

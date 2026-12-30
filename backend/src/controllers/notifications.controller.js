@@ -1,4 +1,5 @@
 import pool from '../config/db.js'
+import { logError } from '../utils/logError.js'
 
 // Builds a merged notification feed (due-soon reminders, recent failures, stored alerts).
 export const getNotifications = async (req, res) => {
@@ -45,7 +46,7 @@ export const getNotifications = async (req, res) => {
 
     return res.json({ notifications: rows, unreadCount: unread })
   } catch (error) {
-    console.error('Get notifications error:', error)
+    logError('Get notifications error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 }
@@ -59,7 +60,7 @@ export const markNotificationsRead = async (req, res) => {
     )
     return res.json({ message: 'All notifications marked as read' })
   } catch (error) {
-    console.error('Mark notifications read error:', error)
+    logError('Mark notifications read error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 }

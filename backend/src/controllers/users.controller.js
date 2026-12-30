@@ -1,4 +1,8 @@
+import fs from 'fs/promises'
+import path from 'path'
 import pool from '../config/db.js'
+import { uploadsDir } from '../middleware/upload.middleware.js'
+import { logError } from '../utils/logError.js'
 import { hashPassword } from '../utils/passwords.js'
 import {
   EMPLOYEE_SELECT,
@@ -29,7 +33,7 @@ export const getEmployeeWorkload = async (req, res) => {
 
     return res.json({ employeeId: Number(id), activeCount })
   } catch (error) {
-    console.error('Get workload error:', error)
+    logError('Get workload error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 }
@@ -45,7 +49,7 @@ export const getEmployees = async (_req, res) => {
 
     return res.json({ employees: rows.map(toEmployeeResponse) })
   } catch (error) {
-    console.error('Get employees error:', error)
+    logError('Get employees error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 }
@@ -61,7 +65,7 @@ export const getEmployeeById = async (req, res) => {
 
     return res.json({ employee: toEmployeeResponse(employee) })
   } catch (error) {
-    console.error('Get employee error:', error)
+    logError('Get employee error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 }
@@ -103,7 +107,7 @@ export const createEmployee = async (req, res) => {
     if (error.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ message: 'An account with this email already exists' })
     }
-    console.error('Create employee error:', error)
+    logError('Create employee error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 }
@@ -138,7 +142,7 @@ export const updateEmployee = async (req, res) => {
     const updated = await findEmployee(req.params.id)
     return res.json({ employee: toEmployeeResponse(updated) })
   } catch (error) {
-    console.error('Update employee error:', error)
+    logError('Update employee error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 }
@@ -164,7 +168,73 @@ export const updateEmployeeStatus = async (req, res) => {
     const updated = await findEmployee(req.params.id)
     return res.json({ employee: toEmployeeResponse(updated) })
   } catch (error) {
-    console.error('Update employee status error:', error)
+    logError('Update employee status error:', error)
     return res.status(500).json({ message: 'Server error' })
+  }
+}
+
+// Removes uploaded files whose database records are already gone. A missing file is fine.
+const removeUploadedFiles = async (filePaths) => {
+  for (const filePath of filePaths) {
+    try {
+      await fs.unlink(path.join(uploadsDir, path.basename(filePath)))
+    } catch (error) {
+      if (error.code !== 'ENOENT') logError('Remove uploaded file error:', error)
+    }
+  }
+}
+
+// Permanently deletes an employee. The database also deletes their tasks, attachments, and
+// notifications, so employees with tasks are only deleted when ?deleteTasks=true is sent.
+export const deleteEmployee = async (req, res) => {
+  const { id } = req.params
+  if (!isValidEmployeeId(id)) {
+    return res.status(400).json({ message: 'Invalid employee ID' })
+  }
+
+  let connection
+  try {
+    connection = await pool.getConnection()
+    await connection.beginTransaction()
+
+    // Locking the row stops new tasks being assigned while we check and delete.
+    const [employees] = await connection.query(
+      "SELECT id FROM users WHERE id = ? AND role = 'employee' FOR UPDATE",
+      [id]
+    )
+    if (employees.length === 0) {
+      await connection.rollback()
+      return res.status(404).json({ message: 'Employee not found' })
+    }
+
+    const [[{ taskCount }]] = await connection.query(
+      'SELECT COUNT(*) AS taskCount FROM tasks WHERE employee_id = ?',
+      [id]
+    )
+    if (taskCount > 0 && req.query.deleteTasks !== 'true') {
+      await connection.rollback()
+      return res.status(409).json({
+        message: `This employee has ${taskCount} task(s), which would also be deleted`,
+        taskCount,
+      })
+    }
+
+    const [files] = await connection.query(
+      `SELECT a.file_path FROM task_attachments a
+       JOIN tasks t ON t.id = a.task_id
+       WHERE t.employee_id = ? AND a.file_path IS NOT NULL`,
+      [id]
+    )
+    await connection.query("DELETE FROM users WHERE id = ? AND role = 'employee'", [id])
+    await connection.commit()
+
+    await removeUploadedFiles(files.map((file) => file.file_path))
+    return res.json({ message: 'Employee deleted', deletedTasks: taskCount })
+  } catch (error) {
+    if (connection) await connection.rollback().catch(() => {})
+    logError('Delete employee error:', error)
+    return res.status(500).json({ message: 'Server error' })
+  } finally {
+    connection?.release()
   }
 }
