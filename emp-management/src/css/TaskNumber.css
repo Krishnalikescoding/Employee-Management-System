@@ -7,21 +7,16 @@
 
 .stat-card {
   background: var(--bg-surface);
-  border: 0.5px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-lg);
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  box-shadow: var(--shadow-card);
   border-top: 3px solid transparent;
-  transition: transform var(--transition), box-shadow var(--transition);
+  transition: transform var(--transition);
 }
 
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card-hover);
-}
 
 .stat-card__value {
   font-size: 1.75rem;
@@ -40,11 +35,11 @@
   letter-spacing: 0.05em;
 }
 
-.stat-todo { border-top-color: #4f8ef7; }
-.stat-in_progress { border-top-color: #a78bfa; }
-.stat-review { border-top-color: #f7c948; }
-.stat-completed { border-top-color: #4ecb71; }
-.stat-failed { border-top-color: #f75f5f; }
+.stat-todo { border-top-color: var(--accent); }
+.stat-in_progress { border-top-color: var(--violet); }
+.stat-review { border-top-color: var(--yellow); }
+.stat-completed { border-top-color: var(--green); }
+.stat-failed { border-top-color: var(--red); }
 
 @media (max-width: 900px) {
   .stats-grid {

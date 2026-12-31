@@ -1,0 +1,12 @@
+# Netlify deploy settings for the customer website only.
+# The Express API (backend/) must be hosted separately (Render, Railway, etc.).
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# SPA: React Router routes (such as /request) must serve index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

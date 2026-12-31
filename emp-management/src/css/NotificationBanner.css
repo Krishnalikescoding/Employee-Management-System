@@ -3,9 +3,8 @@
   margin: 0 auto var(--space-lg);
   padding: var(--space-lg) var(--space-xl);
   background: var(--bg-surface);
-  border: 0.5px solid rgba(79, 142, 247, 0.25);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
 .notification-header {
@@ -24,7 +23,7 @@
 
 .notification-header button {
   background: transparent;
-  border: 0.5px solid var(--border-default);
+  border: 1px solid var(--border-default);
   color: var(--text-secondary);
   border-radius: var(--radius-full);
   padding: 0.25rem 0.75rem;
@@ -47,7 +46,7 @@
   font-size: 0.8125rem;
   color: var(--text-secondary);
   padding: 0.4rem 0;
-  border-bottom: 0.5px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .notification-banner li.unread {

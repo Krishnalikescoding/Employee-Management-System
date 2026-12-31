@@ -1,6 +1,8 @@
 import React, { useContext, useState } from 'react'
 import { AuthContext } from '../context/AuthProvider.jsx'
 import { APP_NAME, APP_TAGLINE, COMPANY_NAME } from '../constants/branding.js'
+import BrandMark from './shared/BrandMark.jsx'
+import ThemeSwitch from './shared/ThemeSwitch.jsx'
 import '../css/Login.css'
 
 const Login = ({ handleLogin, loading }) => {
@@ -21,7 +23,7 @@ const Login = ({ handleLogin, loading }) => {
     <div className="login-wrapper">
       <div className="login-card">
         <div className="login-brand">
-          <span className="login-brand-mark">{COMPANY_NAME.charAt(0)}</span>
+          <BrandMark />
           <div>
             <p className="login-company">{COMPANY_NAME}</p>
             <h2>{APP_NAME}</h2>
@@ -69,6 +71,7 @@ const Login = ({ handleLogin, loading }) => {
             {loading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+        <ThemeSwitch />
       </div>
     </div>
   )

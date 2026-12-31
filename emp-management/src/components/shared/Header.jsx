@@ -2,6 +2,8 @@ import React, { useContext } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AuthContext } from '../../context/AuthProvider.jsx'
 import { APP_NAME, COMPANY_NAME } from '../../constants/branding.js'
+import BrandMark from './BrandMark.jsx'
+import ThemeSwitch from './ThemeSwitch.jsx'
 import '../../css/Header.css'
 
 const Header = () => {
@@ -19,7 +21,7 @@ const Header = () => {
     <header className="header main">
       <div className="header-left">
         <div className="header-brand">
-          <span className="header-brand-mark">{COMPANY_NAME.charAt(0)}</span>
+          <BrandMark />
           <div>
             <p className="header-company">{COMPANY_NAME}</p>
             <p className="header-app">{APP_NAME}</p>
@@ -30,6 +32,7 @@ const Header = () => {
         </h2>
       </div>
       <div className="logout-btn">
+        <ThemeSwitch />
         <button type="button" onClick={handleLogout}>
           Sign out
         </button>

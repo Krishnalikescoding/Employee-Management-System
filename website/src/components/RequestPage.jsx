@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { createServiceRequest } from '../../api/api.js'
-import { SERVICES, SITE } from '../../constants/siteContent.js'
-import { toDateInputValue } from '../../utils/dates.js'
+import { createServiceRequest } from '../api/api.js'
+import { OTHER_SERVICE, SERVICES, SITE } from '../constants/siteContent.js'
+import { toDateInputValue } from '../utils/dates.js'
 import { SiteFooter, SiteHeader } from './SiteParts.jsx'
-import '../../css/Website.css'
 
 const MAX_DESCRIPTION = 1000
 
@@ -61,7 +60,7 @@ const RequestPage = () => {
             <strong>{reference}</strong>
             <p>
               Please note it down. We will contact you on {form.phoneNumber}
-              {SITE.contact.phone && `, or you can call us on ${SITE.contact.phone}`}.
+              , or you can call us on {SITE.contact.phones[0]}.
             </p>
             <Link to="/" className="site-btn">Back to website</Link>
           </section>
@@ -94,6 +93,7 @@ const RequestPage = () => {
                   {SERVICES.map((item) => (
                     <option key={item.id} value={item.name}>{item.name}</option>
                   ))}
+                  <option value={OTHER_SERVICE}>{OTHER_SERVICE}</option>
                 </select>
               </div>
               <div className="site-field site-field--full">

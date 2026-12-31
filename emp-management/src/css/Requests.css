@@ -7,7 +7,7 @@
   padding: 0.05rem 0.45rem;
   border-radius: var(--radius-full);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 0.6875rem;
   font-weight: 600;
 }
@@ -31,7 +31,7 @@
 
 .request-card {
   background: var(--bg-surface);
-  border: 0.5px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-xl);
   overflow-wrap: anywhere;
@@ -91,9 +91,14 @@
   margin-top: var(--space-lg);
 }
 
-.request-card .request-forward {
-  background: var(--text-primary);
-  color: var(--bg-base);
+.request-card .employees-actions .request-forward {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.request-card .employees-actions .request-forward:hover:not(:disabled) {
+  background: var(--accent-hover);
 }
 
 .forward-banner {
@@ -105,7 +110,7 @@
   padding: 0.7rem 1rem;
   border-radius: var(--radius-md);
   background: var(--accent-soft);
-  color: #c7d2fe;
+  color: var(--accent);
   font-size: 0.8125rem;
 }
 

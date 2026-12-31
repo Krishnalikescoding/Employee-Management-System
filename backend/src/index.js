@@ -17,7 +17,7 @@ const PORT = process.env.PORT || 5000
 
 app.set('trust proxy', 1)
 
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173,http://localhost:5174')
   .split(',')
   .map((url) => url.trim())
   .filter(Boolean)

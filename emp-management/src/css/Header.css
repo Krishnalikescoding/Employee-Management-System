@@ -4,9 +4,8 @@
   justify-content: space-between;
   gap: var(--space-lg);
   padding: var(--space-lg) var(--space-2xl);
-  background: rgba(20, 20, 24, 0.85);
-  border-bottom: 0.5px solid var(--border-subtle);
-  backdrop-filter: blur(12px);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -26,19 +25,10 @@
   gap: 0.65rem;
 }
 
-.header-brand-mark {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  display: inline-flex;
+.logout-btn {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #4f8ef7, var(--accent));
-  color: #fff;
-  font-weight: 700;
-  font-size: 1rem;
-  flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+  gap: var(--space-md);
 }
 
 .header-company {
@@ -69,10 +59,10 @@
   font-weight: 600;
 }
 
-.logout-btn button {
+.logout-btn > button {
   background: transparent;
   color: var(--text-secondary);
-  border: 0.5px solid var(--border-default);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-full);
   padding: 0.5rem 1.15rem;
   font-size: 0.8125rem;
@@ -82,7 +72,7 @@
     border-color var(--transition);
 }
 
-.logout-btn button:hover {
+.logout-btn > button:hover {
   background: var(--text-primary);
   color: var(--bg-base);
   border-color: var(--text-primary);

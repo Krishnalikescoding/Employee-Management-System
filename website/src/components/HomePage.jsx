@@ -7,15 +7,19 @@ import {
   SITE,
   STEPS,
   TESTIMONIALS,
-} from '../../constants/siteContent.js'
-import { Missing, SiteFooter, SiteHeader } from './SiteParts.jsx'
-import '../../css/Website.css'
+} from '../constants/siteContent.js'
+import ServiceIcon from './ServiceIcon.jsx'
+import { SiteFooter, SiteHeader } from './SiteParts.jsx'
 
 const { contact, owner } = SITE
 
 // Builds the contact list from whatever has been filled in.
 const contactRows = [
-  contact.phone && { label: 'Phone', value: contact.phone, href: `tel:${contact.phone.replace(/[^+\d]/g, '')}` },
+  ...contact.phones.map((phone) => ({
+    label: 'Phone',
+    value: phone,
+    href: `tel:${phone.replace(/[^+\d]/g, '')}`,
+  })),
   contact.whatsapp && { label: 'WhatsApp', value: 'Send a message', href: `https://wa.me/${contact.whatsapp}` },
   contact.email && { label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
   contact.address && { label: 'Address', value: contact.address, href: contact.mapUrl },
@@ -29,6 +33,7 @@ const HomePage = () => (
       <nav className="site-nav" aria-label="Main">
         <a href="#services">Services</a>
         <a href="#how">How it works</a>
+        <a href="#about">About</a>
         <a href="#contact">Contact</a>
       </nav>
       <Link to="/request" className="site-btn site-btn--small">Request a service</Link>
@@ -38,11 +43,7 @@ const HomePage = () => (
       <section className="site-hero">
         <div className="site-wrap site-hero__grid">
           <div>
-            {SITE.tagline ? (
-              <p className="site-tagline">{SITE.tagline}</p>
-            ) : (
-              <Missing>company tagline, logo</Missing>
-            )}
+            <p className="site-tagline">{SITE.tagline}</p>
             <h1>{SITE.headline}</h1>
             <p className="site-lead">{SITE.intro}</p>
             <div className="site-hero__actions">
@@ -55,7 +56,7 @@ const HomePage = () => (
             <figcaption>Example request</figcaption>
             <div className="site-ticket__head">
               <strong>REQ-0012</strong>
-              <span>Hardware repair</span>
+              <span>Hardware Services</span>
             </div>
             <p>The office printer stopped working this morning.</p>
             <ol>
@@ -73,11 +74,15 @@ const HomePage = () => (
           <ul className="site-services">
             {SERVICES.map((service) => (
               <li key={service.id}>
-                <h3>{service.name}</h3>
-                <p>
-                  {service.description}
-                  {service.price && <strong className="site-price">{service.price}</strong>}
-                </p>
+                <h3>
+                  <ServiceIcon id={service.id} />
+                  {service.name}
+                </h3>
+                <ul>
+                  {service.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
                 <Link to={`/request?service=${service.id}`} aria-label={`Request ${service.name}`}>
                   Request this
                 </Link>
@@ -115,31 +120,26 @@ const HomePage = () => (
         </div>
       </section>
 
-      {(owner.name || SITE.story || import.meta.env.DEV) && (
-        <section className="site-section site-section--raised" id="about">
-          <div className="site-wrap site-about">
-            {owner.photo && <img src={owner.photo} alt={owner.name} />}
-            <div>
-              <h2>About {SITE.name}</h2>
-              {SITE.story ? <p>{SITE.story}</p> : <Missing>short company story</Missing>}
-              {owner.name ? (
-                <>
-                  <h3>{owner.name}, {owner.role}</h3>
-                  {owner.bio && <p>{owner.bio}</p>}
-                </>
-              ) : (
-                <Missing>owner&apos;s name, photo and short bio</Missing>
-              )}
-            </div>
+      <section className="site-section site-section--raised" id="about">
+        <div className="site-wrap site-about">
+          {owner.photo ? (
+            <img src={owner.photo} alt={owner.name} />
+          ) : (
+            import.meta.env.DEV && <div className="site-photo-sample">Sample: owner&apos;s photo</div>
+          )}
+          <div>
+            <h2>About {SITE.name}</h2>
+            <p>{SITE.story}</p>
+            <h3>{owner.name}, {owner.role}</h3>
+            {owner.bio && <p>{owner.bio}</p>}
           </div>
-        </section>
-      )}
+        </div>
+      </section>
 
-      {(TESTIMONIALS.length > 0 || import.meta.env.DEV) && (
+      {TESTIMONIALS.length > 0 && (
         <section className="site-section">
           <div className="site-wrap">
             <h2>What clients say</h2>
-            {TESTIMONIALS.length === 0 && <Missing>real client feedback, with permission</Missing>}
             <div className="site-quotes">
               {TESTIMONIALS.map((item) => (
                 <figure key={item.quote}>
@@ -176,18 +176,14 @@ const HomePage = () => (
             <p>Send the details now and we will contact you.</p>
             <Link to="/request" className="site-btn">Request a service</Link>
           </div>
-          {contactRows.length > 0 ? (
-            <dl>
-              {contactRows.map((row) => (
-                <div key={row.label}>
-                  <dt>{row.label}</dt>
-                  <dd>{row.href ? <a href={row.href}>{row.value}</a> : row.value}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <Missing>phone, WhatsApp, email, address, map link, opening hours, areas served</Missing>
-          )}
+          <dl>
+            {contactRows.map((row) => (
+              <div key={row.value}>
+                <dt>{row.label}</dt>
+                <dd>{row.href ? <a href={row.href}>{row.value}</a> : row.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
     </main>

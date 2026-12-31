@@ -1,10 +1,14 @@
-# Manthan Workforce — Website and Employee Management System
+# Manthan Infotech — Customer Website and Manthan Workforce
 
-React (Vite) frontend in `emp-management/`, Express + MySQL/MariaDB backend in `backend/`.
+Two separate React (Vite) apps that share one Express + MySQL/MariaDB backend:
+
+- `website/`: the public site for customers (manthaninfotech.com), with the service request form.
+- `emp-management/`: Manthan Workforce, for the admin and employees only.
+- `backend/`: the API and database scripts used by both.
 
 ## Features
 
-- Public website: company page at `/` and a service request form at `/request`. Staff sign in at `/login`.
+- Customers: company page and a service request form, without an account.
 - Admin: review customer requests and forward them to an employee as a task, or reject them.
 - Admin: create/assign tasks, attach files/links, view all tasks, check employee workload, manage employee accounts.
 - Employee: view assigned tasks, filter, mark completed/failed, receive notifications.
@@ -27,19 +31,22 @@ backend/                  Express API
     middleware/           login check, rate limit, file uploads
     utils/                passwords.js (all hashing), validation, safe error logging
   index.js                entry point used by npm start
-emp-management/           React frontend
+emp-management/           Manthan Workforce (staff app)
   src/
     components/
       Login.jsx
-      website/            public home page and request form
       admin/              admin dashboard, requests, task form, employees
       employee/           employee dashboard, task list, notifications
       shared/             used by both dashboards
     api/                  all backend calls
     context/              login session
-    constants/            siteContent.js holds all website text
-    css/ hooks/ utils/
+    constants/ css/ hooks/ utils/
   netlify.toml            Netlify settings
+website/                  customer website
+  public/company/         logos and photos (everything here is public)
+  src/
+    components/           home page, request form, service icons
+    constants/siteContent.js   all website text
 render.yaml               Render backend settings
 ```
 
@@ -81,10 +88,21 @@ VITE_API_URL=http://localhost:5000
 
 Open `http://localhost:5173/login` and log in with an email/password pair you set in `backend/.env`.
 
+For the customer website, use a third terminal and open `http://localhost:5174`:
+
+```bash
+cd website
+cp .env.example .env
+npm install
+npm run dev
+```
+
 ## Public website
 
-- Edit all text, services, and contact details in `emp-management/src/constants/siteContent.js`. Empty values are hidden on the live site; `npm run dev` shows a reminder of what is missing.
-- Put images in `emp-management/public/company/` and use paths like `/company/logo.svg`. Everything there is public.
+- Edit all text, services, and contact details in `website/src/constants/siteContent.js`.
+- Text written as `import.meta.env.DEV ? 'Sample...' : ''` is dummy text. It shows only with `npm run dev` and is never published. Replace the whole expression with real text when you have it.
+- Put images in `website/public/company/` and use paths like `/company/owner.webp`.
+- The website starts with the visitor's device setting for light or dark mode, and the bulb in its navigation bar switches it. The staff app has its own Light/Dark switch.
 - Request statuses follow the linked task: forwarding makes a request Assigned, and completing the task makes it Completed. If the task fails or is deleted before completion, the request becomes New again.
 - Each visitor can send 5 requests per hour. Change it with `SERVICE_REQUEST_LIMIT`.
 
@@ -138,7 +156,7 @@ npm run db:fix-passwords
 npm run db:employees      # additive: employee detail columns
 ```
 
-Frontend (`emp-management/`):
+Staff app (`emp-management/`) and customer website (`website/`):
 
 ```bash
 npm run dev
@@ -177,7 +195,17 @@ Protected routes require `Authorization: Bearer <token>`.
 
 ## Deployment
 
-Frontend: build command `npm run build`, publish `dist`, set `VITE_API_URL` to the backend URL (`emp-management/netlify.toml` already configures Netlify SPA routing). On a Render static site, add a rewrite rule from `/*` to `/index.html`, so links such as `/request` open directly.
+Deploy three services from this repository:
+
+| Service | Root directory | Example address |
+|---|---|---|
+| Customer website | `website` | `manthaninfotech.com` |
+| Manthan Workforce | `emp-management` | `workforce.manthaninfotech.com` |
+| API | `backend` | your Render address |
+
+Website and staff app: build command `npm run build`, publish `dist`, and set `VITE_API_URL` to the backend URL. Each has a `netlify.toml` for Netlify. On a Render static site, add a rewrite rule from `/*` to `/index.html`, so links such as `/request` open directly.
+
+Add the addresses of **both** apps to the backend's `CLIENT_URL` (comma-separated, no trailing slash). Otherwise the browser blocks their requests. List `https://manthaninfotech.com` and `https://www.manthaninfotech.com` separately if you use both.
 
 Backend: root directory `backend`, build `npm install`, start `npm start`, and set every variable from `backend/.env.example` in the host's environment dashboard. `render.yaml` documents the Render setup.
 

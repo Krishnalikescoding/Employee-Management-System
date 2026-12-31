@@ -1,9 +1,9 @@
-import { SERVICES } from '../constants/siteContent.js'
+import { SERVICE_TAGS } from '../constants/serviceTags.js'
 import { toDateInputValue } from './dates.js'
 
 // Starting values for the task form when an admin forwards a customer's request.
 export const requestToTask = (request) => {
-  const tag = SERVICES.find((item) => item.name === request.service)?.tag || 'other'
+  const tag = SERVICE_TAGS[request.service] || 'other'
   const today = toDateInputValue(new Date())
   const details = [
     `Request: ${request.reference}`,

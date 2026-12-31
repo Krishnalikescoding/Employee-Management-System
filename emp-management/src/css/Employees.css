@@ -9,7 +9,7 @@
 }
 
 .admin-tab {
-  border: 0.5px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-muted);
   border-radius: var(--radius-full);
@@ -29,8 +29,8 @@
 
 .admin-tab--active {
   background: var(--accent-soft);
-  border-color: rgba(99, 102, 241, 0.45);
-  color: #a5b4fc;
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -39,8 +39,8 @@
 }
 
 .employees-btn {
-  border: 0.5px solid var(--border-default);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-default);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
   color: var(--text-primary);
   border-radius: var(--radius-full);
   padding: 0.55rem 1.1rem;
@@ -53,20 +53,20 @@
 }
 
 .employees-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 20%, transparent);
 }
 
 .employees-btn--primary {
-  background: var(--text-primary);
-  color: var(--bg-base);
-  border-color: var(--text-primary);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
   font-weight: 600;
 }
 
 .employees-btn--primary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: rgba(255, 255, 255, 0.9);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .employees-btn:disabled {
@@ -86,15 +86,15 @@
 }
 
 .employees-alert--error {
-  background: rgba(247, 95, 95, 0.1);
-  border: 0.5px solid rgba(247, 95, 95, 0.3);
-  color: #f87171;
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--red) 30%, transparent);
+  color: var(--red);
 }
 
 .employees-alert--success {
-  background: rgba(78, 203, 113, 0.1);
-  border: 0.5px solid rgba(78, 203, 113, 0.3);
-  color: #4ecb71;
+  background: color-mix(in srgb, var(--green) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--green) 30%, transparent);
+  color: var(--green);
 }
 
 .employees-alert button {
@@ -110,11 +110,10 @@
 
 .employees-form {
   background: var(--bg-surface);
-  border: 0.5px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-xl);
   margin-bottom: var(--space-lg);
-  box-shadow: var(--shadow-card);
 }
 
 .employees-form__header {
@@ -124,7 +123,7 @@
   gap: var(--space-lg);
   padding-bottom: var(--space-lg);
   margin-bottom: var(--space-lg);
-  border-bottom: 0.5px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .employees-form__header h3 {
@@ -178,7 +177,7 @@
 
 .employees-field input {
   background: var(--bg-elevated);
-  border: 0.5px solid var(--border-default);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   font-size: 0.875rem;
@@ -186,13 +185,12 @@
   padding: 0.65rem 0.9rem;
   width: 100%;
   box-sizing: border-box;
-  transition: border-color var(--transition), box-shadow var(--transition);
+  transition: border-color var(--transition);
 }
 
 .employees-field input:focus {
-  border-color: rgba(99, 102, 241, 0.5);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-  outline: none;
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
 }
 
 .employees-field input::placeholder {
@@ -200,8 +198,6 @@
 }
 
 .employees-field input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(1);
-  opacity: 0.45;
   cursor: pointer;
 }
 
@@ -219,16 +215,15 @@
   gap: var(--space-lg);
   flex-wrap: wrap;
   background: var(--bg-surface);
-  border: 0.5px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-lg);
   margin-bottom: var(--space-lg);
-  box-shadow: var(--shadow-card);
 }
 
 .employees-toolbar input {
   background: var(--bg-elevated);
-  border: 0.5px solid var(--border-default);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   color: var(--text-primary);
   font-size: 0.875rem;
@@ -255,10 +250,9 @@
 
 .employees-table-wrap {
   background: var(--bg-surface);
-  border: 0.5px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   overflow-x: auto;
-  box-shadow: var(--shadow-card);
 }
 
 .employees-table {
@@ -276,7 +270,7 @@
   text-transform: uppercase;
   letter-spacing: 0.07em;
   background: var(--bg-elevated);
-  border-bottom: 0.5px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
   white-space: nowrap;
 }
 
@@ -284,7 +278,7 @@
   padding: 0.9rem var(--space-lg);
   font-size: 0.8125rem;
   color: var(--text-secondary);
-  border-bottom: 0.5px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
   white-space: nowrap;
 }
 
@@ -318,8 +312,8 @@
 }
 
 .employees-actions button {
-  border: 0.5px solid var(--border-default);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-default);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
   color: var(--text-secondary);
   border-radius: var(--radius-full);
   padding: 0.35rem 0.75rem;
@@ -332,7 +326,7 @@
 }
 
 .employees-actions button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
   color: var(--text-primary);
 }
 
@@ -342,20 +336,20 @@
 }
 
 .employees-action--danger:hover:not(:disabled) {
-  background: rgba(247, 95, 95, 0.14) !important;
-  border-color: rgba(247, 95, 95, 0.4) !important;
-  color: #f87171 !important;
+  background: color-mix(in srgb, var(--red) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--red) 40%, transparent) !important;
+  color: var(--red) !important;
 }
 
 .employees-action--activate:hover:not(:disabled) {
-  background: rgba(78, 203, 113, 0.14) !important;
-  border-color: rgba(78, 203, 113, 0.4) !important;
-  color: #4ecb71 !important;
+  background: color-mix(in srgb, var(--green) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--green) 40%, transparent) !important;
+  color: var(--green) !important;
 }
 
 .employees-skeleton {
   background: var(--bg-surface);
-  border: 0.5px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   overflow: hidden;
   padding: var(--space-md);
