@@ -5,6 +5,7 @@ import pool from './config/db.js'
 import { logError } from './utils/logError.js'
 import authRoutes from './routes/auth.routes.js'
 import attachmentsRoutes from './routes/attachments.routes.js'
+import requestsRoutes from './routes/requests.routes.js'
 import tasksRoutes from './routes/tasks.routes.js'
 import usersRoutes from './routes/users.routes.js'
 import notificationsRoutes from './routes/notifications.routes.js'
@@ -58,6 +59,7 @@ app.get('/api/health', async (_req, res) => {
 
 app.use('/api/auth', authRoutes)
 app.use('/api/attachments', attachmentsRoutes)
+app.use('/api/requests', requestsRoutes)
 app.use('/api/tasks', tasksRoutes)
 app.use('/api/users', usersRoutes)
 app.use('/api/notifications', notificationsRoutes)

@@ -7,3 +7,13 @@ export const loginLimiter = rateLimit({
   legacyHeaders: false,
   message: { message: 'Too many login attempts. Try again later.' },
 })
+
+// Public website form. Requests rejected by validation do not count towards the limit.
+export const serviceRequestLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: Number(process.env.SERVICE_REQUEST_LIMIT) || 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skipFailedRequests: true,
+  message: { message: 'You have sent several requests already. Please try again later or contact us directly.' },
+})

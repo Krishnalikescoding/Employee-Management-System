@@ -1,9 +1,11 @@
-# Manthan Workforce — Employee Management System
+# Manthan Workforce — Website and Employee Management System
 
 React (Vite) frontend in `emp-management/`, Express + MySQL/MariaDB backend in `backend/`.
 
 ## Features
 
+- Public website: company page at `/` and a service request form at `/request`. Staff sign in at `/login`.
+- Admin: review customer requests and forward them to an employee as a task, or reject them.
 - Admin: create/assign tasks, attach files/links, view all tasks, check employee workload, manage employee accounts.
 - Employee: view assigned tasks, filter, mark completed/failed, receive notifications.
 - JWT auth with `admin`/`employee` roles and protected routes.
@@ -29,12 +31,14 @@ emp-management/           React frontend
   src/
     components/
       Login.jsx
-      admin/              admin dashboard, task form, employee management
+      website/            public home page and request form
+      admin/              admin dashboard, requests, task form, employees
       employee/           employee dashboard, task list, notifications
       shared/             used by both dashboards
     api/                  all backend calls
     context/              login session
-    constants/ css/ hooks/ utils/
+    constants/            siteContent.js holds all website text
+    css/ hooks/ utils/
   netlify.toml            Netlify settings
 render.yaml               Render backend settings
 ```
@@ -75,7 +79,16 @@ npm run dev
 VITE_API_URL=http://localhost:5000
 ```
 
-Open `http://localhost:5173` and log in with an email/password pair you set in `backend/.env`.
+Open `http://localhost:5173/login` and log in with an email/password pair you set in `backend/.env`.
+
+## Public website
+
+- Edit all text, services, and contact details in `emp-management/src/constants/siteContent.js`. Empty values are hidden on the live site; `npm run dev` shows a reminder of what is missing.
+- Put images in `emp-management/public/company/` and use paths like `/company/logo.svg`. Everything there is public.
+- Request statuses follow the linked task: forwarding makes a request Assigned, and completing the task makes it Completed. If the task fails or is deleted before completion, the request becomes New again.
+- Each visitor can send 5 requests per hour. Change it with `SERVICE_REQUEST_LIMIT`.
+
+**Existing databases:** run `npm run db:setup` once from `backend/` to add the `service_requests` table. Existing data is kept.
 
 ## Password management
 
@@ -144,8 +157,12 @@ npm run lint
 | GET | `/api/attachments/:id` | Admin or assigned employee | Download an attachment |
 | GET | `/api/tasks/my` | Employee | Tasks assigned to current employee |
 | GET | `/api/tasks/all` | Admin | All tasks |
-| POST | `/api/tasks` | Admin | Create task |
+| POST | `/api/tasks` | Admin | Create task; `requestId` forwards a service request |
+| DELETE | `/api/tasks/:id` | Admin | Permanently delete a task and its attachments |
 | PATCH | `/api/tasks/:id/status` | Employee | Mark task completed/failed |
+| POST | `/api/requests` | Public | Send a service request (rate limited) |
+| GET | `/api/requests` | Admin | All service requests |
+| PATCH | `/api/requests/:id/status` | Admin | Reject or reopen a request |
 | GET | `/api/users/employees` | Admin | Employee list (active and deactivated) |
 | GET | `/api/users/employees/:id` | Admin | Employee details |
 | POST | `/api/users/employees` | Admin | Add employee with temporary password |
@@ -160,7 +177,7 @@ Protected routes require `Authorization: Bearer <token>`.
 
 ## Deployment
 
-Frontend: build command `npm run build`, publish `dist`, set `VITE_API_URL` to the backend URL (`emp-management/netlify.toml` already configures Netlify SPA routing).
+Frontend: build command `npm run build`, publish `dist`, set `VITE_API_URL` to the backend URL (`emp-management/netlify.toml` already configures Netlify SPA routing). On a Render static site, add a rewrite rule from `/*` to `/index.html`, so links such as `/request` open directly.
 
 Backend: root directory `backend`, build `npm install`, start `npm start`, and set every variable from `backend/.env.example` in the host's environment dashboard. `render.yaml` documents the Render setup.
 

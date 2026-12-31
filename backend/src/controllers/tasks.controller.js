@@ -10,6 +10,8 @@ import {
   taskSelect,
   validateTaskInput,
 } from '../utils/taskHelpers.js'
+import { REQUEST_SELECT } from '../utils/requestHelpers.js'
+import { removeUploadedFiles } from '../utils/uploadedFiles.js'
 
 // Normalizes multipart/text body into the task fields expected by validation/helpers.
 const parseBody = (req) => ({
@@ -24,6 +26,7 @@ const parseBody = (req) => ({
   customTag: req.body.customTag || null,
   employeeId: Number(req.body.employeeId),
   linkUrl: req.body.linkUrl || null,
+  requestId: req.body.requestId ? Number(req.body.requestId) || 0 : null,
 })
 
 // GET /api/tasks/my (employee)
@@ -62,7 +65,9 @@ export const getAllTasks = async (req, res) => {
   }
 }
 
-// POST /api/tasks (admin, multipart/form-data)
+const REQUEST_UNAVAILABLE = 'This service request is no longer waiting to be assigned'
+
+// POST /api/tasks (admin, multipart/form-data). With requestId, forwards a website service request.
 export const createTask = async (req, res) => {
   const body = parseBody(req)
   const errors = validateTaskInput(body)
@@ -80,6 +85,15 @@ export const createTask = async (req, res) => {
 
     if (employees.length === 0) {
       return res.status(400).json({ message: 'Invalid employee selected' })
+    }
+
+    let request = null
+    if (body.requestId !== null) {
+      const [requests] = await pool.query(`${REQUEST_SELECT} WHERE r.id = ?`, [body.requestId])
+      request = requests[0]
+      if (request?.status !== 'new') {
+        return res.status(409).json({ message: REQUEST_UNAVAILABLE })
+      }
     }
 
     const remindAt = buildRemindAt(body.dueDate, body.dueTime)
@@ -109,6 +123,20 @@ export const createTask = async (req, res) => {
         remindAt,
       ]
     )
+
+    if (request) {
+      // Only link if nobody else forwarded or rejected the request since it was read above.
+      const [linked] = await pool.query(
+        `UPDATE service_requests SET task_id = ?, completed_at = IF(? = 'completed', NOW(), NULL)
+         WHERE id = ? AND rejected_at IS NULL AND completed_at IS NULL AND task_id <=> ?`,
+        [result.insertId, body.status, request.id, request.task_id]
+      )
+      if (linked.affectedRows === 0) {
+        await pool.query('DELETE FROM tasks WHERE id = ?', [result.insertId])
+        await removeUploadedFiles((req.files || []).map((file) => file.filename))
+        return res.status(409).json({ message: REQUEST_UNAVAILABLE })
+      }
+    }
 
     // Generate a stable human-friendly code from the inserted row id.
     const taskCode = generateTaskCode(result.insertId)
@@ -154,6 +182,16 @@ export const createTask = async (req, res) => {
   }
 }
 
+// Records completion on the service request itself, so it stays completed if the task is deleted later.
+const markRequestCompleted = async (taskId) => {
+  try {
+    await pool.query('UPDATE service_requests SET completed_at = NOW() WHERE task_id = ?', [taskId])
+  } catch (error) {
+    // The task itself is already completed, so this should not fail the employee's action.
+    logError('Mark request completed error:', error)
+  }
+}
+
 // PATCH /api/tasks/:id/status (employee)
 export const updateTaskStatus = async (req, res) => {
   const { id } = req.params
@@ -195,6 +233,10 @@ export const updateTaskStatus = async (req, res) => {
       [newStatus, completedAt, failedAt, id]
     )
 
+    if (newStatus === 'completed') {
+      await markRequestCompleted(id)
+    }
+
     const tasks = await fetchTasksWithAttachments(
       `SELECT ${taskSelect} FROM tasks t
        JOIN users u ON u.id = t.employee_id WHERE t.id = ?`,
@@ -204,6 +246,33 @@ export const updateTaskStatus = async (req, res) => {
     return res.json({ task: tasks[0] })
   } catch (error) {
     logError('Update task status error:', error)
+    return res.status(500).json({ message: 'Server error' })
+  }
+}
+
+// DELETE /api/tasks/:id (admin). The database also deletes the task's attachments and notifications.
+export const deleteTask = async (req, res) => {
+  const id = Number(req.params.id)
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ message: 'Invalid task ID' })
+  }
+
+  try {
+    // Read the file paths first, because their records disappear with the task.
+    const [files] = await pool.query(
+      'SELECT file_path FROM task_attachments WHERE task_id = ? AND file_path IS NOT NULL',
+      [id]
+    )
+    const [result] = await pool.query('DELETE FROM tasks WHERE id = ?', [id])
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'Task not found' })
+    }
+
+    await removeUploadedFiles(files.map((file) => file.file_path))
+    return res.json({ message: 'Task deleted' })
+  } catch (error) {
+    logError('Delete task error:', error)
     return res.status(500).json({ message: 'Server error' })
   }
 }

@@ -79,3 +79,25 @@ CREATE TABLE IF NOT EXISTS task_notifications (
   CONSTRAINT fk_notifications_task
     FOREIGN KEY (task_id) REFERENCES tasks (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
+
+-- Service requests sent from the public website. A request is "assigned" while it is linked to an
+-- open task; if that task fails or is deleted, the request becomes new again (see requestHelpers.js).
+CREATE TABLE IF NOT EXISTS service_requests (
+  id             INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+  customer_name  VARCHAR(100)  NOT NULL,
+  phone_number   VARCHAR(30)   NOT NULL,
+  email          VARCHAR(255)  NULL,
+  service        VARCHAR(100)  NOT NULL,
+  description    TEXT          NOT NULL,
+  address        VARCHAR(300)  NOT NULL,
+  preferred_date DATE          NULL,
+  task_id        INT UNSIGNED  NULL,
+  completed_at   TIMESTAMP     NULL DEFAULT NULL,
+  rejected_at    TIMESTAMP     NULL DEFAULT NULL,
+  reject_reason  VARCHAR(500)  NULL,
+  created_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_requests_task_id (task_id),
+  CONSTRAINT fk_requests_task
+    FOREIGN KEY (task_id) REFERENCES tasks (id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB;

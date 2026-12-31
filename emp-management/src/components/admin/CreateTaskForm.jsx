@@ -5,20 +5,24 @@ import {
   getEmployeeWorkloadRequest,
 } from "../../api/api.js";
 import { PRIORITIES, STATUSES, TAGS } from "../../constants/taskOptions.js";
+import { requestToTask } from "../../utils/requestToTask.js";
 import "../../css/CreateTaskForm.css";
+import "../../css/Requests.css";
 
 const MAX_DESCRIPTION = 2000;
 
-const CreateTaskForm = ({ onTaskCreated, employeesVersion = 0 }) => {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [dueDate, setDueDate] = useState("");
+// With `request`, the form starts filled in from a customer's service request.
+const CreateTaskForm = ({ onTaskCreated, employeesVersion = 0, request = null, onCancelRequest }) => {
+  const [initial] = useState(() => (request ? requestToTask(request) : {}));
+  const [title, setTitle] = useState(initial.title || "");
+  const [description, setDescription] = useState(initial.description || "");
+  const [dueDate, setDueDate] = useState(initial.dueDate || "");
   const [dueTime, setDueTime] = useState("");
   const [estimatedCompletion, setEstimatedCompletion] = useState("");
   const [priority, setPriority] = useState("medium");
   const [status, setStatus] = useState("todo");
-  const [tag, setTag] = useState("pickup");
-  const [customTag, setCustomTag] = useState("");
+  const [tag, setTag] = useState(initial.tag || "pickup");
+  const [customTag, setCustomTag] = useState(initial.customTag || "");
   const [employeeId, setEmployeeId] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [files, setFiles] = useState([]);
@@ -92,6 +96,7 @@ const CreateTaskForm = ({ onTaskCreated, employeesVersion = 0 }) => {
     if (tag === "other") formData.append("customTag", customTag.trim());
     formData.append("employeeId", employeeId);
     if (linkUrl.trim()) formData.append("linkUrl", linkUrl.trim());
+    if (request) formData.append("requestId", request.id);
     files.forEach((file) => formData.append("attachments", file));
 
     setSubmitting(true);
@@ -112,7 +117,7 @@ const CreateTaskForm = ({ onTaskCreated, employeesVersion = 0 }) => {
       setFiles([]);
       if (employees.length > 0) setEmployeeId(String(employees[0].id));
 
-      onTaskCreated?.();
+      onTaskCreated?.(task);
     } catch (err) {
       setError(err.message || "Failed to create task");
     } finally {
@@ -123,10 +128,19 @@ const CreateTaskForm = ({ onTaskCreated, employeesVersion = 0 }) => {
   return (
     <section className="create-task-section">
       <header className="create-form-header">
-        <h2>Create New Task</h2>
+        <h2>{request ? `Forward ${request.reference}` : "Create New Task"}</h2>
         <p>Assign work to an employee with priority, deadline, and tags.</p>
       </header>
 
+      {request && (
+        <div className="forward-banner">
+          <span>
+            Filled in from {request.customerName}&apos;s request. Check the details, then choose an
+            employee and due date.
+          </span>
+          <button type="button" onClick={onCancelRequest}>Cancel</button>
+        </div>
+      )}
       {error && <div className="form-alert form-alert-error">{error}</div>}
       {success && <div className="form-alert form-alert-success">{success}</div>}
 

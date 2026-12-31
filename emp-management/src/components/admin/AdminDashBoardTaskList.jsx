@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { getAllTasksRequest } from "../../api/api.js";
+import { deleteTaskRequest, getAllTasksRequest } from "../../api/api.js";
 import { useTaskFilters } from "../../hooks/useTaskFilters.js";
 import {
   PRIORITY_CLASS,
@@ -14,6 +14,7 @@ import "../../css/AdminDashBoardTaskList.css";
 const AdminDashBoardTaskList = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState(null);
 
   const {
     priorityFilter,
@@ -38,6 +39,23 @@ const AdminDashBoardTaskList = () => {
     };
     loadTasks();
   }, []);
+
+  const handleDelete = async (task) => {
+    const confirmed = window.confirm(
+      `Permanently delete ${task.taskCode} "${task.title}", assigned to ${task.employeeName}? Its attachments are deleted too. This cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setDeletingId(task.id);
+    try {
+      await deleteTaskRequest(task.id);
+      setTasks((prev) => prev.filter((item) => item.id !== task.id));
+    } catch (error) {
+      alert(error.message || "Could not delete task");
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   if (loading) {
     return (
@@ -90,6 +108,7 @@ const AdminDashBoardTaskList = () => {
             <span>Task</span>
             <span>Priority</span>
             <span>Status</span>
+            <span>Action</span>
           </div>
 
           {filteredTasks.map((task, index) => (
@@ -109,6 +128,15 @@ const AdminDashBoardTaskList = () => {
               <div className={`badge ${STATUS_CLASS[task.status]}`}>
                 {STATUS_LABELS[task.status]}
               </div>
+              <button
+                type="button"
+                className="task-delete-btn"
+                onClick={() => handleDelete(task)}
+                disabled={deletingId === task.id}
+                aria-label={`Delete ${task.taskCode}`}
+              >
+                {deletingId === task.id ? "Deleting…" : "Delete"}
+              </button>
             </div>
           ))}
         </div>

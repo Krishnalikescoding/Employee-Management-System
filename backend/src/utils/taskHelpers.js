@@ -44,7 +44,7 @@ export const formatTask = (row, attachments = []) => ({
 // Shared select used by task list/detail queries; includes computed overdue flag.
 const taskSelect = `
   t.id, t.task_code, t.employee_id, t.assigned_by_id, t.title, t.description,
-  t.due_date, t.due_time, t.estimated_completion, t.category, t.priority, t.status,
+  DATE_FORMAT(t.due_date, '%Y-%m-%d') AS due_date, t.due_time, t.estimated_completion, t.category, t.priority, t.status,
   t.tag, t.custom_tag, t.remind_at, t.completed_at, t.failed_at,
   u.first_name AS employee_name,
   (t.status NOT IN ('completed', 'failed')

@@ -1,9 +1,7 @@
-import fs from 'fs/promises'
-import path from 'path'
 import pool from '../config/db.js'
-import { uploadsDir } from '../middleware/upload.middleware.js'
 import { logError } from '../utils/logError.js'
 import { hashPassword } from '../utils/passwords.js'
+import { removeUploadedFiles } from '../utils/uploadedFiles.js'
 import {
   EMPLOYEE_SELECT,
   isValidEmployeeId,
@@ -170,17 +168,6 @@ export const updateEmployeeStatus = async (req, res) => {
   } catch (error) {
     logError('Update employee status error:', error)
     return res.status(500).json({ message: 'Server error' })
-  }
-}
-
-// Removes uploaded files whose database records are already gone. A missing file is fine.
-const removeUploadedFiles = async (filePaths) => {
-  for (const filePath of filePaths) {
-    try {
-      await fs.unlink(path.join(uploadsDir, path.basename(filePath)))
-    } catch (error) {
-      if (error.code !== 'ENOENT') logError('Remove uploaded file error:', error)
-    }
   }
 }
 

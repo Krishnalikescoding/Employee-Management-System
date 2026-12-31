@@ -84,6 +84,8 @@
 }
 
 .task-description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
   color: var(--text-secondary);
   font-size: 0.8125rem;
   line-height: 1.65;

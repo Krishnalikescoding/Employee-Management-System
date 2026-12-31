@@ -104,6 +104,21 @@ export const updateTaskStatusRequest = (taskId, action) =>
     body: JSON.stringify({ action }),
   })
 
+export const deleteTaskRequest = (taskId) =>
+  apiRequest(`/api/tasks/${taskId}`, { method: 'DELETE' })
+
+export const createServiceRequest = (request) =>
+  apiRequest('/api/requests', {
+    method: 'POST',
+    body: JSON.stringify(request),
+  })
+export const getServiceRequests = () => apiRequest('/api/requests')
+export const updateServiceRequestStatus = (id, action, reason) =>
+  apiRequest(`/api/requests/${id}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ action, reason }),
+  })
+
 export const getNotificationsRequest = () => apiRequest('/api/notifications')
 export const markNotificationsReadRequest = () =>
   apiRequest('/api/notifications/read', { method: 'PATCH' })

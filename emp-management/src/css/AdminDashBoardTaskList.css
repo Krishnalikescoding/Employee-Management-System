@@ -26,7 +26,7 @@
 
 .taskList-header {
   display: grid;
-  grid-template-columns: 0.75fr 1fr 2fr 0.85fr 0.9fr;
+  grid-template-columns: 0.75fr 1fr 2fr 0.85fr 0.9fr 0.75fr;
   padding: 0.75rem var(--space-xl);
   border-bottom: 0.5px solid var(--border-subtle);
   position: sticky;
@@ -46,7 +46,7 @@
 
 .taskList {
   display: grid;
-  grid-template-columns: 0.75fr 1fr 2fr 0.85fr 0.9fr;
+  grid-template-columns: 0.75fr 1fr 2fr 0.85fr 0.9fr 0.75fr;
   align-items: center;
   padding: 0.9rem var(--space-xl);
   border-bottom: 0.5px solid var(--border-subtle);
@@ -88,6 +88,31 @@
   color: var(--text-muted);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.task-delete-btn {
+  justify-self: start;
+  border: 0.5px solid var(--border-default);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  border-radius: var(--radius-full);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition),
+    border-color var(--transition);
+}
+
+.task-delete-btn:hover:not(:disabled) {
+  background: rgba(247, 95, 95, 0.14);
+  border-color: rgba(247, 95, 95, 0.4);
+  color: #f87171;
+}
+
+.task-delete-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 @media (max-width: 768px) {
