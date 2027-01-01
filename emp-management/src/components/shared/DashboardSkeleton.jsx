@@ -1,5 +1,6 @@
 import React from "react";
 
+// Grey placeholder boxes shown while a dashboard loads.
 const DashboardSkeleton = ({ variant = "employee" }) => (
   <div className="dashboard-page" aria-busy="true" aria-label="Loading dashboard">
     <div className="skeleton skeleton-header" style={{ margin: "1rem 2rem" }} />

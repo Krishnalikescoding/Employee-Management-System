@@ -12,6 +12,7 @@ import { authenticate, requireRole } from '../middleware/auth.middleware.js'
 
 const router = Router()
 
+// Every employee route needs a signed-in admin.
 const adminOnly = [authenticate, requireRole('admin')]
 
 router.get('/employees', ...adminOnly, getEmployees)

@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs'
 
+// Higher is slower to crack, but also slower to log in.
 export const BCRYPT_ROUNDS = 12
 export const BCRYPT_HASH_LENGTH = 60
 const BCRYPT_MAX_BYTES = 72

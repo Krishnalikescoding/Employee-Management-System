@@ -11,6 +11,7 @@ const ThemedImage = ({ name, className, ...props }) => (
   </>
 )
 
+// Header and footer shared by both pages. Each page passes its own links as children.
 export const SiteHeader = ({ children }) => (
   <header className="site-header">
     <div className="site-wrap site-header__row">

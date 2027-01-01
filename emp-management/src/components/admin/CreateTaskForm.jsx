@@ -32,6 +32,7 @@ const CreateTaskForm = ({ onTaskCreated, employeesVersion = 0, request = null, o
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  // Only active employees can be given work. Keeps the current choice if it is still valid.
   const loadEmployees = useCallback(async () => {
     try {
       const data = await getEmployeesRequest();
@@ -52,6 +53,7 @@ const CreateTaskForm = ({ onTaskCreated, employeesVersion = 0, request = null, o
 
   useEffect(() => {
     if (!employeeId) return;
+    // Shows how many open tasks the chosen employee already has.
     const loadWorkload = async () => {
       try {
         const data = await getEmployeeWorkloadRequest(employeeId);
@@ -68,6 +70,7 @@ const CreateTaskForm = ({ onTaskCreated, employeesVersion = 0, request = null, o
     setError("");
     setSuccess("");
 
+    // Quick checks for a fast message. The backend checks everything again.
     if (!title.trim()) return setError("Title is required");
     if (!description.trim()) return setError("Description is required");
     if (description.length > MAX_DESCRIPTION) {
@@ -82,6 +85,7 @@ const CreateTaskForm = ({ onTaskCreated, employeesVersion = 0, request = null, o
     const due = new Date(`${dueDate}T${dueTime || "23:59:59"}`);
     if (due < new Date()) return setError("Due date and time cannot be in the past");
 
+    // FormData instead of JSON, because the form can include files.
     const formData = new FormData();
     formData.append("title", title.trim());
     formData.append("description", description.trim());

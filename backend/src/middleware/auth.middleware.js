@@ -20,6 +20,7 @@ export const authenticate = async (req, res, next) => {
   }
 
   try {
+    // Checked on every request, so deactivating someone takes effect before their token expires.
     const [rows] = await pool.query('SELECT role, is_active FROM users WHERE id = ? LIMIT 1', [
       decoded.id,
     ])
@@ -32,6 +33,7 @@ export const authenticate = async (req, res, next) => {
       return res.status(403).json({ message: 'Account is disabled' })
     }
 
+    // Use the role from the database, in case it changed after the token was issued.
     req.user = { ...decoded, role: rows[0].role }
   } catch (error) {
     logError('Authenticate error:', error)

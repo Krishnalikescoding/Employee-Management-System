@@ -1,26 +1,32 @@
 import { isPasswordTooLong } from './passwords.js'
 
+// Employee number shown to staff, e.g. EMP-0007.
 export const formatEmployeeId = (id) => `EMP-${String(id).padStart(4, '0')}`
 
+// Columns used whenever an employee is read. The password is left out on purpose.
 export const EMPLOYEE_SELECT = `
   id, email, first_name, last_name, phone_number, designation,
   DATE_FORMAT(joining_date, '%Y-%m-%d') AS joining_date,
   is_active, created_at
 `
 
+// Basic format checks. They do not prove that an address or number really exists.
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const PHONE_PATTERN = /^[+\d][\d\s()-]{6,20}$/
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
+// True for text that is not blank and not too long.
 export const isText = (value, maxLength) =>
   typeof value === 'string' && value.trim().length > 0 && value.trim().length <= maxLength
 
+// True for a real YYYY-MM-DD date. Converting it back catches dates such as 2026-02-31.
 export const isValidDate = (value) => {
   if (typeof value !== 'string' || !DATE_PATTERN.test(value)) return false
   const parsed = new Date(`${value}T00:00:00Z`)
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
 }
 
+// Converts a database row into the shape the staff app expects.
 export const toEmployeeResponse = (row) => ({
   id: row.id,
   employeeId: formatEmployeeId(row.id),
@@ -35,6 +41,7 @@ export const toEmployeeResponse = (row) => ({
   createdAt: row.created_at,
 })
 
+// Both validators return a list of messages for the user. An empty list means the input is fine.
 export const validateCreateEmployee = (body = {}) => {
   const errors = []
 
@@ -57,6 +64,7 @@ export const validateCreateEmployee = (body = {}) => {
   return errors
 }
 
+// Only covers the fields that can be edited later.
 export const validateUpdateEmployee = (body = {}) => {
   const errors = []
 

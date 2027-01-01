@@ -10,13 +10,16 @@ import tasksRoutes from './routes/tasks.routes.js'
 import usersRoutes from './routes/users.routes.js'
 import notificationsRoutes from './routes/notifications.routes.js'
 
+// Starts the API: security settings first, then the routes, then the error handler.
 dotenv.config()
 
 const app = express()
 const PORT = process.env.PORT || 5000
 
+// Render puts one proxy in front of the app. This gives the rate limiters the visitor's real IP.
 app.set('trust proxy', 1)
 
+// Websites allowed to call this API from a browser: the staff app and the customer website.
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173,http://localhost:5174')
   .split(',')
   .map((url) => url.trim())
@@ -25,6 +28,7 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173,http://
 app.use(
   cors({
     origin(origin, callback) {
+      // Requests without an origin do not come from another website (e.g. health checks, curl).
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true)
       } else {
@@ -44,6 +48,7 @@ app.get('/', (_req, res) => {
   })
 })
 
+// Open this address to check that the server and the database are both working.
 app.get('/api/health', async (_req, res) => {
   try {
     await pool.query('SELECT 1')
@@ -64,6 +69,7 @@ app.use('/api/tasks', tasksRoutes)
 app.use('/api/users', usersRoutes)
 app.use('/api/notifications', notificationsRoutes)
 
+// Catches errors the routes did not handle. Express needs all four parameters, and it must come last.
 app.use((err, _req, res, _next) => {
   // The parser error contains the raw request body (possibly a password), so it is not logged.
   if (err.type === 'entity.parse.failed') {

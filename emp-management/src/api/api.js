@@ -1,13 +1,18 @@
+// Address of the backend. Set VITE_API_URL in .env; the live address is used if it is missing.
 export const API_URL =
   import.meta.env.VITE_API_URL || 'https://manthan-infotech-workforce.onrender.com'
 
+// The token is in localStorage with "Stay signed in", otherwise in sessionStorage.
 const getAuthToken = () =>
   localStorage.getItem('authToken') || sessionStorage.getItem('authToken')
 
+// Used by almost every call below: adds the login token, sends the request and returns the JSON.
+// Throws an Error with a readable message if anything goes wrong.
 export const apiRequest = async (path, options = {}) => {
   const token = getAuthToken()
   const headers = { ...(options.headers || {}) }
 
+  // For file uploads (FormData) the browser must set this header itself.
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json'
   }
@@ -32,6 +37,7 @@ export const apiRequest = async (path, options = {}) => {
 
   if (!response.ok) {
     const error = new Error(data.message || 'Request failed')
+    // Keep the full reply, because some screens need more than the message.
     error.data = data
     throw error
   }
@@ -39,6 +45,7 @@ export const apiRequest = async (path, options = {}) => {
   return data
 }
 
+// Downloads a file as a blob. A normal link would not work, because it cannot send the login token.
 export const getAttachmentBlobRequest = async (attachmentId) => {
   const token = getAuthToken()
   const headers = token ? { Authorization: `Bearer ${token}` } : {}
@@ -59,6 +66,7 @@ export const getAttachmentBlobRequest = async (attachmentId) => {
   return response.blob()
 }
 
+// One function per API route.
 export const loginRequest = (email, password) =>
   apiRequest('/api/auth/login', {
     method: 'POST',

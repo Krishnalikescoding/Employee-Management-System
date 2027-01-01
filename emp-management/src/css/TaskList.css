@@ -2,6 +2,7 @@
   padding: 0 0 var(--space-2xl);
 }
 
+/* Employee task cards */
 .Card-Container {
   display: flex;
   flex-direction: column;
@@ -20,6 +21,7 @@
 }
 
 
+/* The left edge shows the priority */
 .Cards.priority-urgent { border-left-color: var(--red); }
 .Cards.priority-high { border-left-color: var(--orange); }
 .Cards.priority-medium { border-left-color: var(--yellow); }
@@ -78,6 +80,7 @@
   margin: 0;
 }
 
+/* Tag and estimated time */
 .task-extra {
   display: flex;
   flex-wrap: wrap;
@@ -103,6 +106,7 @@
   color: var(--text-faint);
 }
 
+/* Pictures, files and links */
 .task-attachments {
   margin-top: var(--space-md);
   display: flex;
@@ -160,6 +164,7 @@
   background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
+/* Mark completed / Mark failed buttons */
 .task-actions {
   display: flex;
   gap: var(--space-md);

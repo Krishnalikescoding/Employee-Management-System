@@ -1,3 +1,4 @@
+/* Task totals on the employee page */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -35,6 +36,7 @@
   letter-spacing: 0.05em;
 }
 
+/* The top edge shows the status colour */
 .stat-todo { border-top-color: var(--accent); }
 .stat-in_progress { border-top-color: var(--violet); }
 .stat-review { border-top-color: var(--yellow); }

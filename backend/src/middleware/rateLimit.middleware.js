@@ -1,5 +1,6 @@
 import { rateLimit } from 'express-rate-limit'
 
+// Slows down password guessing: by default, 10 login attempts per 15 minutes from one IP.
 export const loginLimiter = rateLimit({
   windowMs: Number(process.env.LOGIN_RATE_WINDOW_MS) || 15 * 60 * 1000,
   limit: Number(process.env.LOGIN_RATE_LIMIT) || 10,

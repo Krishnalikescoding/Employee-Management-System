@@ -1,3 +1,4 @@
+// Address of the backend. Set VITE_API_URL in .env; the live address is used if it is missing.
 const API_URL = import.meta.env.VITE_API_URL || 'https://manthan-infotech-workforce.onrender.com'
 
 // Sends a service request to the same backend the staff app uses.

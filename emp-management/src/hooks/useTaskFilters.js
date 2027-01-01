@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 
+// Priority and status filters, shared by the admin and employee task lists.
 export const useTaskFilters = (tasks = []) => {
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");

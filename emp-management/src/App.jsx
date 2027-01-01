@@ -39,6 +39,7 @@ const App = () => {
           )
         }
       />
+      {/* Each dashboard opens only for its own role; everyone else goes to the login page. */}
       <Route
         path='/admin'
         element={user?.role === 'admin' ? <AdminDashboard /> : <Navigate to="/login" replace />}

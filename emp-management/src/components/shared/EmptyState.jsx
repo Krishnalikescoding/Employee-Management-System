@@ -1,5 +1,6 @@
 import React from "react";
 
+// Message for an empty list. The button appears only with both actionLabel and onAction.
 const EmptyState = ({
   icon = "📋",
   title = "Nothing here yet",

@@ -11,6 +11,7 @@ import EmptyState from "../shared/EmptyState.jsx";
 import DashboardSkeleton from "../shared/DashboardSkeleton.jsx";
 import "../../css/AdminDashBoardTaskList.css";
 
+// Table of all tasks, where the admin can filter and delete them.
 const AdminDashBoardTaskList = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,6 +50,7 @@ const AdminDashBoardTaskList = () => {
     setDeletingId(task.id);
     try {
       await deleteTaskRequest(task.id);
+      // Remove the row here instead of loading the whole list again.
       setTasks((prev) => prev.filter((item) => item.id !== task.id));
     } catch (error) {
       alert(error.message || "Could not delete task");

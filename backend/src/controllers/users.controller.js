@@ -10,6 +10,7 @@ import {
   validateUpdateEmployee,
 } from '../utils/employeeHelpers.js'
 
+// Finds employees only, so these routes can never read or change an admin account.
 const findEmployee = async (id) => {
   const [rows] = await pool.query(
     `SELECT ${EMPLOYEE_SELECT} FROM users WHERE id = ? AND role = 'employee' LIMIT 1`,
@@ -52,6 +53,7 @@ export const getEmployees = async (_req, res) => {
   }
 }
 
+// GET /api/users/employees/:id
 export const getEmployeeById = async (req, res) => {
   if (!isValidEmployeeId(req.params.id)) {
     return res.status(400).json({ message: 'Invalid employee ID' })
@@ -68,6 +70,7 @@ export const getEmployeeById = async (req, res) => {
   }
 }
 
+// POST /api/users/employees. Creates the employee together with their login account.
 export const createEmployee = async (req, res) => {
   const errors = validateCreateEmployee(req.body)
   if (errors.length) {
@@ -102,6 +105,7 @@ export const createEmployee = async (req, res) => {
     const employee = await findEmployee(result.insertId)
     return res.status(201).json({ employee: toEmployeeResponse(employee) })
   } catch (error) {
+    // The database caught a duplicate that was added after the check above.
     if (error.code === 'ER_DUP_ENTRY') {
       return res.status(409).json({ message: 'An account with this email already exists' })
     }
@@ -110,6 +114,7 @@ export const createEmployee = async (req, res) => {
   }
 }
 
+// PUT /api/users/employees/:id. Changes name and contact details, not the email or password.
 export const updateEmployee = async (req, res) => {
   if (!isValidEmployeeId(req.params.id)) {
     return res.status(400).json({ message: 'Invalid employee ID' })
@@ -145,6 +150,7 @@ export const updateEmployee = async (req, res) => {
   }
 }
 
+// PATCH /api/users/employees/:id/status. Turns an account on or off and keeps all its tasks.
 export const updateEmployeeStatus = async (req, res) => {
   if (!isValidEmployeeId(req.params.id)) {
     return res.status(400).json({ message: 'Invalid employee ID' })
@@ -206,6 +212,7 @@ export const deleteEmployee = async (req, res) => {
       })
     }
 
+    // Read the file paths first, because their records disappear with the tasks.
     const [files] = await connection.query(
       `SELECT a.file_path FROM task_attachments a
        JOIN tasks t ON t.id = a.task_id
@@ -215,6 +222,7 @@ export const deleteEmployee = async (req, res) => {
     await connection.query("DELETE FROM users WHERE id = ? AND role = 'employee'", [id])
     await connection.commit()
 
+    // Only remove files once the database has definitely deleted their records.
     await removeUploadedFiles(files.map((file) => file.file_path))
     return res.json({ message: 'Employee deleted', deletedTasks: taskCount })
   } catch (error) {
@@ -222,6 +230,7 @@ export const deleteEmployee = async (req, res) => {
     logError('Delete employee error:', error)
     return res.status(500).json({ message: 'Server error' })
   } finally {
+    // Always give the connection back, or the pool would run out.
     connection?.release()
   }
 }

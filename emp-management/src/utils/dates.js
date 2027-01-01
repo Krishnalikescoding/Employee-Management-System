@@ -5,5 +5,6 @@ export const toDateInputValue = (date) => {
   return `${date.getFullYear()}-${month}-${day}`
 }
 
+// Date for reading, e.g. 5 Jan 2027.
 export const formatDate = (value) =>
   new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })

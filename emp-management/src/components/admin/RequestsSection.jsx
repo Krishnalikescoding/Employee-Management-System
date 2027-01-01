@@ -12,6 +12,7 @@ const STATUS_FILTERS = [
   { value: "rejected", label: "Rejected" },
 ];
 
+// Requests reuse the task badge colours.
 const STATUS_BADGE = {
   new: "status-todo",
   assigned: "status-in_progress",
@@ -19,6 +20,7 @@ const STATUS_BADGE = {
   rejected: "status-failed",
 };
 
+// Requests tab: customer requests that the admin can forward, reject or reopen.
 const RequestsSection = ({ requests, error, notice, onDismissNotice, onForward, onChanged }) => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -49,6 +51,7 @@ const RequestsSection = ({ requests, error, notice, onDismissNotice, onForward, 
     const reason = window.prompt(
       `Why are you rejecting ${request.reference} from ${request.customerName}? The customer is not told automatically.`
     );
+    // null means the admin pressed Cancel.
     if (reason === null) return;
     if (!reason.trim()) return alert("Please enter a reason");
     changeStatus(request, "reject", reason.trim());

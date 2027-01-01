@@ -1,6 +1,7 @@
 -- Full database schema. Applied by `npm run db:setup`, which selects the database from DB_NAME.
 -- Only creates missing tables; existing tables and data are left alone.
 
+-- Admins and employees. is_active = 0 blocks login but keeps the person's records.
 CREATE TABLE IF NOT EXISTS users (
   id            INT UNSIGNED      NOT NULL AUTO_INCREMENT,
   email         VARCHAR(255)      NOT NULL,
@@ -19,6 +20,7 @@ CREATE TABLE IF NOT EXISTS users (
   KEY idx_users_role (role)
 ) ENGINE=InnoDB;
 
+-- Work assigned to an employee. Deleting the employee also deletes their tasks.
 CREATE TABLE IF NOT EXISTS tasks (
   id                   INT UNSIGNED      NOT NULL AUTO_INCREMENT,
   task_code            VARCHAR(20)       NOT NULL,
@@ -51,6 +53,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     FOREIGN KEY (assigned_by_id) REFERENCES users (id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+-- Uploaded files (file_path) and external links (file_url) that belong to a task.
 CREATE TABLE IF NOT EXISTS task_attachments (
   id         INT UNSIGNED  NOT NULL AUTO_INCREMENT,
   task_id    INT UNSIGNED  NOT NULL,
@@ -65,6 +68,7 @@ CREATE TABLE IF NOT EXISTS task_attachments (
     FOREIGN KEY (task_id) REFERENCES tasks (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
+-- Messages shown on the employee's dashboard, such as "New task assigned".
 CREATE TABLE IF NOT EXISTS task_notifications (
   id         INT UNSIGNED  NOT NULL AUTO_INCREMENT,
   user_id    INT UNSIGNED  NOT NULL,

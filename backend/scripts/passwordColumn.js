@@ -1,5 +1,6 @@
 import { BCRYPT_HASH_LENGTH } from '../src/utils/passwords.js'
 
+// Returns each column of the users table with its maximum text length.
 const getColumns = async (connection) => {
   const [rows] = await connection.query(
     `SELECT COLUMN_NAME AS name, CHARACTER_MAXIMUM_LENGTH AS maxLength
@@ -13,6 +14,7 @@ const getColumns = async (connection) => {
 export const preparePasswordColumn = async (connection) => {
   let columns = await getColumns(connection)
 
+  // Older versions of this project called the column password_hash.
   if (!columns.has('password') && columns.has('password_hash')) {
     await connection.query(
       'ALTER TABLE users CHANGE COLUMN password_hash password VARCHAR(255) NOT NULL'

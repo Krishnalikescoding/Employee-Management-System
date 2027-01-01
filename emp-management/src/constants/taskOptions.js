@@ -1,3 +1,5 @@
+// Choices in the task form and filters. Each value must match the lists in the backend
+// (src/utils/taskHelpers.js) and database/schema.sql, so change them together.
 export const PRIORITIES = [
   { value: 'low', label: 'Low' },
   { value: 'medium', label: 'Medium' },
@@ -20,6 +22,7 @@ export const TAGS = [
   { value: 'other', label: 'Other' },
 ]
 
+// "Failed" is only here, because a new task cannot start as failed.
 export const STATUS_LABELS = {
   todo: 'Todo',
   in_progress: 'In Progress',
@@ -28,6 +31,7 @@ export const STATUS_LABELS = {
   failed: 'Failed',
 }
 
+// CSS classes that give each priority and status its colour (see css/design-system.css).
 export const PRIORITY_CLASS = {
   low: 'priority-low',
   medium: 'priority-medium',

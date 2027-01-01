@@ -97,6 +97,7 @@ export const createTask = async (req, res) => {
     }
 
     const remindAt = buildRemindAt(body.dueDate, body.dueTime)
+    // The real code needs the task's ID, which only exists after saving. It is set further down.
     const placeholderCode = `TASK-PENDING`
     const category = getCategoryFromTag(body.tag, body.customTag)
 

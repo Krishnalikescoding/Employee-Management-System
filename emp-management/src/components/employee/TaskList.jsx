@@ -5,6 +5,7 @@ import { isImageAttachment } from '../../utils/attachments.js'
 import EmptyState from '../shared/EmptyState.jsx'
 import '../../css/TaskList.css'
 
+// Shows the time only when the task has one.
 const formatDateTime = (dateStr, timeStr) => {
   if (!dateStr) return ''
   const date = new Date(`${dateStr}T${timeStr || '00:00:00'}`)
@@ -17,11 +18,13 @@ const formatDateTime = (dateStr, timeStr) => {
   })
 }
 
+// One attachment: an external link, or an uploaded file that is downloaded with the login token.
 const ProtectedAttachment = ({ file, image }) => {
   const [url, setUrl] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
+    // External links open directly, so there is nothing to download.
     if (file.fileUrl || !file.id) return undefined
 
     let objectUrl = ''
@@ -37,6 +40,7 @@ const ProtectedAttachment = ({ file, image }) => {
         if (active) setError(err.message || 'Could not load attachment')
       })
 
+    // Free the file from memory, and ignore a download that finishes after leaving the page.
     return () => {
       active = false
       if (objectUrl) URL.revokeObjectURL(objectUrl)
@@ -86,6 +90,7 @@ const ProtectedAttachment = ({ file, image }) => {
   )
 }
 
+// Pictures first, then other files and links.
 const TaskAttachments = ({ attachments }) => {
   const images = attachments.filter(isImageAttachment)
   const files = attachments.filter((file) => !isImageAttachment(file))
@@ -110,6 +115,7 @@ const TaskAttachments = ({ attachments }) => {
   )
 }
 
+// The employee's task cards, with buttons to close each open task.
 const TaskList = ({
   tasks = [],
   onTaskUpdated,
@@ -159,6 +165,7 @@ const TaskList = ({
   return (
     <div className="Card-Container">
       {tasks.map((task) => {
+        // Completed and failed tasks are final, so their buttons are hidden.
         const isClosed = ['completed', 'failed'].includes(task.status)
         const canAct = !isClosed
 

@@ -52,6 +52,7 @@ export const getNotifications = async (req, res) => {
 }
 
 // Marks stored notifications as read for the current user.
+// Reminders and overdue alerts are worked out live, so they stay until they no longer apply.
 export const markNotificationsRead = async (req, res) => {
   try {
     await pool.query(

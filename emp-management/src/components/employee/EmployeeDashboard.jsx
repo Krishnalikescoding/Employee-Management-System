@@ -8,6 +8,7 @@ import NotificationBanner from "./NotificationBanner.jsx";
 import TaskFilters from "../shared/TaskFilters.jsx";
 import DashboardSkeleton from "../shared/DashboardSkeleton.jsx";
 
+// An employee's page: notifications, filters, totals and their own tasks.
 const EmployeeDashboard = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,6 +24,7 @@ const EmployeeDashboard = () => {
     hasActiveFilters,
   } = useTaskFilters(tasks);
 
+  // Also runs after a task is marked completed or failed, to show the latest state.
   const loadTasks = useCallback(async () => {
     setLoading(true);
     try {

@@ -27,6 +27,7 @@ const contactRows = [
   contact.areas && { label: 'Areas we serve', value: contact.areas },
 ].filter(Boolean)
 
+// The single-page company website. All its text comes from constants/siteContent.js.
 const HomePage = () => (
   <div className="site">
     <SiteHeader>
@@ -52,6 +53,7 @@ const HomePage = () => (
             </div>
           </div>
 
+          {/* Example only, to show customers what a request looks like. Not real data. */}
           <figure className="site-ticket">
             <figcaption>Example request</figcaption>
             <div className="site-ticket__head">

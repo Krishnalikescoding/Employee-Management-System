@@ -1,5 +1,6 @@
 import { isPasswordTooLong } from '../src/utils/passwords.js'
 
+// The three starting accounts. Each *Key is the name of a setting in backend/.env.
 const SEED_USERS = [
   {
     role: 'admin',
@@ -27,6 +28,7 @@ const SEED_USERS = [
   },
 ]
 
+// Reads the starting accounts from backend/.env and stops with a clear message if something is wrong.
 export const getSeedUsers = () => {
   const users = SEED_USERS.map((config) => ({
     email: (process.env[config.emailKey] || config.defaultEmail).trim().toLowerCase(),

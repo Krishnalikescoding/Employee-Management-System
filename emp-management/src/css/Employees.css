@@ -1,3 +1,4 @@
+/* Tabs at the top of the admin page (the request filters use them too) */
 .admin-tabs {
   width: 100%;
   max-width: 1100px;
@@ -34,6 +35,7 @@
   font-weight: 600;
 }
 
+/* Employees tab: layout and buttons */
 .employees-section {
   padding-top: var(--space-xl);
 }
@@ -74,6 +76,7 @@
   cursor: not-allowed;
 }
 
+/* Success and error messages (also used in the Requests tab) */
 .employees-alert {
   display: flex;
   align-items: center;
@@ -108,6 +111,7 @@
   padding: 0.1rem 0.3rem;
 }
 
+/* Add/edit form */
 .employees-form {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -208,6 +212,7 @@
   margin-top: var(--space-xl);
 }
 
+/* Search bar */
 .employees-toolbar {
   display: flex;
   align-items: center;
@@ -248,6 +253,7 @@
   font-weight: 600;
 }
 
+/* Employee table; scrolls sideways on small screens */
 .employees-table-wrap {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -306,6 +312,7 @@
   font-weight: 500;
 }
 
+/* Row buttons (also used on request cards) */
 .employees-actions {
   display: flex;
   gap: 0.4rem;
@@ -347,6 +354,7 @@
   color: var(--green) !important;
 }
 
+/* Loading placeholder */
 .employees-skeleton {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);

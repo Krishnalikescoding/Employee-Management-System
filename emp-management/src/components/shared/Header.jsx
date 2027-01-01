@@ -6,6 +6,7 @@ import BrandMark from './BrandMark.jsx'
 import ThemeSwitch from './ThemeSwitch.jsx'
 import '../../css/Header.css'
 
+// Top bar on both dashboards: logo, greeting, theme switch and sign out.
 const Header = () => {
   const { user, logout } = useContext(AuthContext)
   const navigate = useNavigate()

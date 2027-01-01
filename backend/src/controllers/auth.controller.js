@@ -3,6 +3,7 @@ import pool from '../config/db.js'
 import { logError } from '../utils/logError.js'
 import { hashPassword, isBcryptHash, verifyPassword } from '../utils/passwords.js'
 
+// The user details that are safe to send to the browser (never the password).
 const toPublicUser = (row) => ({
   id: row.id,
   email: row.email,
@@ -26,6 +27,7 @@ const upgradeLegacyPassword = async (user, plainPassword) => {
   }
 }
 
+// POST /api/auth/login. Checks the password and returns a token the app sends with later requests.
 export const login = async (req, res) => {
   const { email, password } = req.body || {}
 
@@ -44,6 +46,7 @@ export const login = async (req, res) => {
     )
 
     if (rows.length === 0) {
+      // Same message as a wrong password, so nobody can find out which emails exist.
       return res.status(401).json({ message: 'Invalid credentials' })
     }
 
@@ -79,6 +82,7 @@ export const login = async (req, res) => {
   }
 }
 
+// GET /api/auth/me. Used when the app opens, to check that the saved session is still valid.
 export const getMe = async (req, res) => {
   try {
     const [rows] = await pool.query(

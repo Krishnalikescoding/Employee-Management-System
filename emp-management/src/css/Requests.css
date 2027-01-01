@@ -1,7 +1,9 @@
+/* Requests tab. Buttons, alerts and search bar come from Employees.css. */
 .requests-section {
   padding-top: var(--space-xl);
 }
 
+/* Number of new requests, shown on the tab */
 .admin-tab__count {
   margin-left: 0.45rem;
   padding: 0.05rem 0.45rem;
@@ -29,6 +31,7 @@
   gap: var(--space-lg);
 }
 
+/* One customer request */
 .request-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -101,6 +104,7 @@
   background: var(--accent-hover);
 }
 
+/* Note above the task form while forwarding a request */
 .forward-banner {
   display: flex;
   align-items: center;

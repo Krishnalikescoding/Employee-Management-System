@@ -7,16 +7,19 @@ import { SiteFooter, SiteHeader } from './SiteParts.jsx'
 
 const MAX_DESCRIPTION = 1000
 
+// Service request form. After sending, the same page shows the reference number.
 const RequestPage = () => {
   const [searchParams] = useSearchParams()
   const [form, setForm] = useState(() => ({
     customerName: '',
     phoneNumber: '',
     email: '',
+    // "Request this" links open /request?service=hardware, which selects that service.
     service: SERVICES.find((item) => item.id === searchParams.get('service'))?.name || '',
     description: '',
     address: '',
     preferredDate: '',
+    // Hidden trap for spam bots. People never see it, and the backend refuses it if filled in.
     companyFax: '',
   }))
   const [sending, setSending] = useState(false)
@@ -24,6 +27,7 @@ const RequestPage = () => {
   const [reference, setReference] = useState('')
 
   useEffect(() => {
+    // Start at the top when the page opens and when the confirmation appears.
     window.scrollTo(0, 0)
   }, [reference])
 

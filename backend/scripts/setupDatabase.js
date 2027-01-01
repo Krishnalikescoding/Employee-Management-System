@@ -8,7 +8,9 @@ import { getSeedUsers } from './seedUsers.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const schemaPath = path.resolve(__dirname, '../database/schema.sql')
+// Connect without choosing a database, because it may not exist yet.
 const { database: dbName, ...serverConfig } = dbConfig
+// WARNING: --reset (npm run db:reset) deletes the whole database and all its data.
 const shouldReset = process.argv.includes('--reset')
 
 const databaseExists = async (connection) => {
@@ -19,6 +21,7 @@ const databaseExists = async (connection) => {
   return rows.length > 0
 }
 
+// Having any users means this database is already in use.
 const countUsers = async (connection) => {
   const [tables] = await connection.query("SHOW TABLES LIKE 'users'")
   if (!tables.length) return 0
@@ -26,6 +29,7 @@ const countUsers = async (connection) => {
   return count
 }
 
+// Creates the database, missing tables and starting accounts. Existing data is kept without --reset.
 const run = async () => {
   console.log('Connecting to MySQL...')
   const connection = await mysql.createConnection({ ...serverConfig, multipleStatements: true })

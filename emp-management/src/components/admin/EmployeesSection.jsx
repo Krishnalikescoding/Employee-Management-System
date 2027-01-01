@@ -19,17 +19,20 @@ const EMPTY_FORM = {
   password: "",
 };
 
+// Employees tab: add, edit, deactivate, reactivate and delete employees.
 const EmployeesSection = ({ onEmployeesChanged }) => {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
+  // null = form closed, otherwise "add" or "edit".
   const [formMode, setFormMode] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // The employee being changed right now; their buttons are disabled meanwhile.
   const [busyId, setBusyId] = useState(null);
 
   const loadEmployees = useCallback(async () => {
@@ -76,6 +79,7 @@ const EmployeesSection = ({ onEmployeesChanged }) => {
     setFormMode("edit");
   };
 
+  // setField("email") returns the change handler for the email input.
   const setField = (field) => (event) => {
     setForm((prev) => ({ ...prev, [field]: event.target.value }));
   };
@@ -144,6 +148,7 @@ const EmployeesSection = ({ onEmployeesChanged }) => {
     }
   };
 
+  // Deactivating blocks login but keeps the employee's tasks, unlike deleting.
   const handleStatusChange = async (employee) => {
     const nextActive = !employee.isActive;
     const action = nextActive ? "Reactivate" : "Deactivate";
@@ -185,6 +190,7 @@ const EmployeesSection = ({ onEmployeesChanged }) => {
       try {
         await deleteEmployeeRequest(employee.id);
       } catch (err) {
+        // The backend refuses if the employee has tasks. Ask again before deleting those too.
         const taskCount = err.data?.taskCount;
         if (!taskCount) throw err;
 

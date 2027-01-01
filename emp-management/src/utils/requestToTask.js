@@ -17,6 +17,7 @@ export const requestToTask = (request) => {
   return {
     title: `${request.service} for ${request.customerName}`,
     description: `${request.description}\n\n${details.join('\n')}`,
+    // A preferred date that has already passed is left empty for the admin to choose.
     dueDate: request.preferredDate >= today ? request.preferredDate : '',
     tag,
     customTag: tag === 'other' ? request.service : '',

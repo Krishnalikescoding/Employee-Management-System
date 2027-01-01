@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useEffect, useState } from 'react'
 import { getMeRequest, loginRequest } from '../api/api.js'
 
+// Gives every component access to the signed-in user, login and logout.
 export const AuthContext = createContext(null)
 
 const STAY_SIGNED_IN_KEY = 'staySignedIn'
@@ -24,6 +25,7 @@ const readAuthFromStorage = () => {
 
 const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
+  // False until the saved session has been checked, so App knows when it can show a page.
   const [authChecked, setAuthChecked] = useState(false)
   const [loading, setLoading] = useState(false)
 
@@ -41,6 +43,7 @@ const AuthProvider = ({ children }) => {
     setUser(userData)
   }
 
+  // Forgets the session on this device. Used for signing out and for expired tokens.
   const clearSession = () => {
     localStorage.removeItem('authToken')
     localStorage.removeItem('loggedInUser')
@@ -88,6 +91,7 @@ const AuthProvider = ({ children }) => {
     clearSession()
   }
 
+  // The checkbox starts ticked unless the user unticked it last time.
   const getStaySignedInDefault = () => localStorage.getItem(STAY_SIGNED_IN_KEY) !== '0'
 
   return (

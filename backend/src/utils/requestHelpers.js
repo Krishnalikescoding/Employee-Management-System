@@ -1,5 +1,6 @@
 import { EMAIL_PATTERN, PHONE_PATTERN, isText, isValidDate } from './employeeHelpers.js'
 
+// Reference number given to the customer, e.g. REQ-0012.
 export const formatRequestReference = (id) => `REQ-${String(id).padStart(4, '0')}`
 
 // The status is worked out from the linked task, so it can never disagree with it.
@@ -12,6 +13,7 @@ const REQUEST_STATUS = `
   END
 `
 
+// Reads requests with their status, linked task and employee. Add a WHERE or ORDER BY after it.
 export const REQUEST_SELECT = `
   SELECT r.id, r.customer_name, r.phone_number, r.email, r.service, r.description, r.address,
     DATE_FORMAT(r.preferred_date, '%Y-%m-%d') AS preferred_date,
@@ -22,6 +24,7 @@ export const REQUEST_SELECT = `
   LEFT JOIN users u ON u.id = t.employee_id
 `
 
+// Converts a database row into the shape the staff app expects.
 export const toRequestResponse = (row) => ({
   id: row.id,
   reference: formatRequestReference(row.id),
@@ -40,6 +43,7 @@ export const toRequestResponse = (row) => ({
   createdAt: row.created_at,
 })
 
+// Checks the public form. Returns a list of messages; an empty list means the input is fine.
 export const validateServiceRequest = (body = {}) => {
   const errors = []
 

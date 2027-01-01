@@ -2,8 +2,10 @@ import React from "react";
 import { PRIORITIES, STATUSES } from "../../constants/taskOptions.js";
 import "../../css/TaskFilters.css";
 
+// Tasks can be filtered by failed, although a new task cannot be created as failed.
 const FILTER_STATUSES = [...STATUSES, { value: "failed", label: "Failed" }];
 
+// Filter buttons only. The chosen filters are kept in hooks/useTaskFilters.js.
 const TaskFilters = ({
   priorityFilter,
   statusFilter,

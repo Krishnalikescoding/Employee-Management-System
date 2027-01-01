@@ -8,6 +8,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const sqlPath = path.resolve(__dirname, '../database/employee_columns.sql')
 const dbName = dbConfig.database
 
+// Adds the employee detail columns to an older database (npm run db:employees).
+// Columns that already exist are skipped, so it is safe to run more than once.
 const run = async () => {
   const connection = await mysql.createConnection(dbConfig)
 
@@ -18,6 +20,7 @@ const run = async () => {
     )
     const existing = new Set(columns.map((col) => col.COLUMN_NAME))
 
+    // Split the SQL file into single statements, so each column can be checked separately.
     const statements = fs
       .readFileSync(sqlPath, 'utf8')
       .split(';')

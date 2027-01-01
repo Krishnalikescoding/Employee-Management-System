@@ -1,3 +1,4 @@
+/* Top bar of both dashboards */
 .header.main {
   display: flex;
   align-items: center;
@@ -25,6 +26,7 @@
   gap: 0.65rem;
 }
 
+/* Right side: theme switch and sign out button */
 .logout-btn {
   display: flex;
   align-items: center;

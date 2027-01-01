@@ -1,3 +1,4 @@
+/* Filter box above the task lists */
 .filter-toolbar {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -78,6 +79,7 @@
   gap: 0.4rem;
 }
 
+/* Filter buttons */
 .filter-chip {
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
@@ -109,6 +111,7 @@
   color: var(--accent);
 }
 
+/* A selected filter takes the colour of its priority or status */
 .filter-chip--active.filter-chip--priority-urgent {
   background: color-mix(in srgb, var(--red) 14%, transparent);
   border-color: color-mix(in srgb, var(--red) 40%, transparent);

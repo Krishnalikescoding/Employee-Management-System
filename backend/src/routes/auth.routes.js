@@ -5,6 +5,7 @@ import { loginLimiter } from '../middleware/rateLimit.middleware.js'
 
 const router = Router()
 
+// Login is public but rate limited. /me returns the signed-in user.
 router.post('/login', loginLimiter, login)
 router.get('/me', authenticate, getMe)
 

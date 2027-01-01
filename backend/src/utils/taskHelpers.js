@@ -116,6 +116,7 @@ export const validateTaskInput = (body) => {
   }
 
   if (body.dueDate) {
+    // Without a due time, the task is due at the end of that day.
     const due = new Date(`${body.dueDate}T${body.dueTime || '23:59:59'}`)
     if (due < new Date()) errors.push('Due date and time cannot be in the past')
   }
@@ -138,6 +139,7 @@ export const getCategoryFromTag = (tag, customTag) => {
 
 // Computes a reminder timestamp 24h before due time (only if still in the future).
 export const buildRemindAt = (dueDate, dueTime) => {
+  // Without a due time, the reminder counts back from 9 am on the due date.
   const due = new Date(`${dueDate}T${dueTime || '09:00:00'}`)
   const remind = new Date(due.getTime() - 24 * 60 * 60 * 1000)
   return remind > new Date() ? remind : null

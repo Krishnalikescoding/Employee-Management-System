@@ -5,6 +5,7 @@ import {
 } from "../../api/api.js";
 import "../../css/NotificationBanner.css";
 
+// Shows the five latest alerts, or nothing when there are none.
 const NotificationBanner = () => {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -21,6 +22,7 @@ const NotificationBanner = () => {
 
   useEffect(() => {
     load();
+    // Check for new alerts every minute.
     const interval = setInterval(load, 60000);
     return () => clearInterval(interval);
   }, []);

@@ -9,6 +9,7 @@ const STAT_CARDS = [
   { key: "failed", label: "Failed", className: "stat-failed" },
 ];
 
+// Number of tasks per status. It gets the filtered tasks, so the totals follow the filters.
 const TaskNumber = ({ tasks = [] }) => {
   const counts = tasks.reduce(
     (acc, task) => {

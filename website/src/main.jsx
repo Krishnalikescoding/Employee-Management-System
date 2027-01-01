@@ -5,6 +5,7 @@ import HomePage from './components/HomePage.jsx'
 import RequestPage from './components/RequestPage.jsx'
 import './css/Website.css'
 
+// Two pages: home and the request form. Any other address goes to the home page.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>

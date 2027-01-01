@@ -7,14 +7,18 @@ import EmployeesSection from "./EmployeesSection.jsx";
 import RequestsSection from "./RequestsSection.jsx";
 import "../../css/Employees.css";
 
+// The admin's page, with three tabs: Tasks, Requests and Employees.
 const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState("tasks");
+  // Raising these numbers makes the task list and the employee dropdown load again.
   const [taskListKey, setTaskListKey] = useState(0);
   const [employeesVersion, setEmployeesVersion] = useState(0);
 
+  // Kept here, not in the Requests tab, so the tab can always show the number of new requests.
   const [requests, setRequests] = useState(null);
   const [requestsError, setRequestsError] = useState("");
   const [requestNotice, setRequestNotice] = useState("");
+  // The customer request currently being turned into a task, if any.
   const [forwarding, setForwarding] = useState(null);
 
   const newRequestCount = (requests || []).filter((item) => item.status === "new").length;
@@ -39,6 +43,7 @@ const AdminDashboard = () => {
     };
   }, [loadRequests, activeTab]);
 
+  // Opens the task form, filled in from the chosen request.
   const handleForward = (request) => {
     setRequestNotice("");
     setForwarding(request);
@@ -51,6 +56,7 @@ const AdminDashboard = () => {
     setActiveTab("requests");
   };
 
+  // After forwarding a request, go back to the Requests tab and say who got it.
   const handleTaskCreated = (task) => {
     setTaskListKey((prev) => prev + 1);
     if (!forwarding) return;
@@ -108,6 +114,7 @@ const AdminDashboard = () => {
       {activeTab === "tasks" && (
         <>
           <CreateTaskForm
+            // A different key gives a fresh form, filled in again for each request.
             key={forwarding?.id || "new"}
             request={forwarding}
             onCancelRequest={handleCancelForward}
